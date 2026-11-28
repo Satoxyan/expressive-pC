@@ -16,6 +16,9 @@ Item {
     property string fillKey: ""
     property real fillMinHeight: 60
     property real fillMaxHeight: 0 // 0 = tanpa batas; >0 men-cap tinggi section fill
+    // Section yang mengalah lebih dulu saat isi kolom kepenuhan.
+    property string shrinkKey: ""
+    property real shrinkMinHeight: 0
 
     signal reordered(var newOrder)
     property var componentForKey: function(key) { return null }
@@ -61,11 +64,24 @@ Item {
 
     function effectiveHeight(key) {
         if (!root.isShown(key)) return 0
-        if (key !== root.fillKey) return root.naturalHeight(key)
         const keys = root.shownKeys()
+        if (key === root.shrinkKey) {
+            // Ukur dulu dengan fill section di tinggi minimumnya, lalu potong
+            // section ini sebesar kelebihan kolom. Tidak pernah membesar.
+            let total = 0
+            for (let i = 0; i < keys.length; i++) {
+                const k = keys[i]
+                total += k === root.fillKey ? root.fillMinHeight : root.naturalHeight(k)
+            }
+            total += Math.max(0, keys.length - 1) * root.itemSpacing
+            const overflow = Math.max(0, total - root.height)
+            const natural = root.naturalHeight(key)
+            return Math.min(natural, Math.max(root.shrinkMinHeight, natural - overflow))
+        }
+        if (key !== root.fillKey) return root.naturalHeight(key)
         let others = 0
         for (let i = 0; i < keys.length; i++) {
-            if (keys[i] !== root.fillKey) others += root.naturalHeight(keys[i])
+            if (keys[i] !== root.fillKey) others += root.effectiveHeight(keys[i])
         }
         const remaining = root.height - others - Math.max(0, keys.length - 1) * root.itemSpacing
         const h = Math.max(root.fillMinHeight, remaining)

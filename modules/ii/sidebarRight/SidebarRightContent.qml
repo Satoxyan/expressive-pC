@@ -200,6 +200,10 @@ Item {
             // Mode edit: notifikasi di-cap tipis supaya semua section muat
             // dan tetap bisa digeser tanpa keluar area.
             fillMaxHeight: root.editMode ? 100 : 0
+            // Panel bottom mengalah lebih dulu; isinya diskalakan seragam,
+            // notifications memakai sisanya (minimum 47 px).
+            shrinkKey: "bottom"
+            shrinkMinHeight: 180
             onReordered: newOrder => Config.options.sidebar.sectionOrder = newOrder
             componentForKey: key => root.sectionComponents[key] ?? null
             isKeyActive: key => root.sectionActive(key)

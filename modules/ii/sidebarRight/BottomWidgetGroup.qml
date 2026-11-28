@@ -19,7 +19,11 @@ Rectangle {
     radius: Appearance.rounding.normal
     color: Appearance.colors.colLayer1
     clip: true
-    implicitHeight: viewCollapsed ? collapsedBottomWidgetGroupRow.implicitHeight : 350
+    readonly property real expandedHeight: 350
+    // Tiap bagian diskalakan sendiri-sendiri di tempatnya, bukan seluruh
+    // panel sebagai satu kotak.
+    readonly property real contentScale: Math.min(1, root.height / root.expandedHeight)
+    implicitHeight: viewCollapsed ? collapsedBottomWidgetGroupRow.implicitHeight : root.expandedHeight
     property int selectedTab: Persistent.states.sidebar.bottomGroup.tab
     property int previousIndex: -1
     property bool collapsed: Persistent.states.sidebar.bottomGroup.collapsed
@@ -156,6 +160,7 @@ Rectangle {
                 anchors.leftMargin: 5
                 currentIndex: root.selectedTab
                 expanded: false
+                scale: root.contentScale
                 Repeater {
                     model: root.tabs
                     NavigationRailButton {
@@ -176,6 +181,7 @@ Rectangle {
             CalendarHeaderButton {
                 anchors.left: parent.left
                 anchors.top: parent.top
+                scale: root.contentScale
                 forceCircle: true
                 downAction: () => {
                     root.setCollapsed(true);
@@ -199,6 +205,7 @@ Rectangle {
                 id: tabStack
                 anchors.fill: parent
                 anchors.bottomMargin: -anchors.topMargin
+                scale: root.contentScale
 
                 Component.onCompleted: {
                     tabStack.source = root.tabs[root.selectedTab].widget;
