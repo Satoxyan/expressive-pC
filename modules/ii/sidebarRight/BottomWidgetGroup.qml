@@ -20,9 +20,10 @@ Rectangle {
     color: Appearance.colors.colLayer1
     clip: true
     readonly property real expandedHeight: 350
-    // Tiap bagian diskalakan sendiri-sendiri di tempatnya, bukan seluruh
-    // panel sebagai satu kotak.
-    readonly property real contentScale: Math.min(1, root.height / root.expandedHeight)
+    // Faktor squeeze vertikal. Tiap komponen memakai ini untuk merapatkan
+    // jarak dan mengecilkan tinggi/font di tempatnya, bukan di-scale sebagai
+    // satu kotak (yang menyisakan ruang kosong).
+    readonly property real squeeze: Math.min(1, root.height / root.expandedHeight)
     implicitHeight: viewCollapsed ? collapsedBottomWidgetGroupRow.implicitHeight : root.expandedHeight
     property int selectedTab: Persistent.states.sidebar.bottomGroup.tab
     property int previousIndex: -1
@@ -143,30 +144,30 @@ Rectangle {
 
         anchors.fill: parent
         // implicitHeight: tabStack.implicitHeight
-        spacing: 20
+        spacing: 20 * root.squeeze
 
         // Navigation rail
         Item {
             Layout.fillHeight: true
             Layout.fillWidth: false
-            Layout.leftMargin: 10
-            Layout.topMargin: 10
+            Layout.leftMargin: 10 * root.squeeze
+            Layout.topMargin: 10 * root.squeeze
             implicitWidth: tabBar.implicitWidth
             // Navigation rail buttons
             NavigationRailTabArray {
                 id: tabBar
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 5
+                anchors.leftMargin: 5 * root.squeeze
                 currentIndex: root.selectedTab
                 expanded: false
-                scale: root.contentScale
                 Repeater {
                     model: root.tabs
                     NavigationRailButton {
                         required property int index
                         required property var modelData
                         showToggledHighlight: false
+                        squeeze: root.squeeze
                         toggled: root.selectedTab == index
                         buttonText: modelData.name
                         buttonIcon: modelData.icon
@@ -181,14 +182,14 @@ Rectangle {
             CalendarHeaderButton {
                 anchors.left: parent.left
                 anchors.top: parent.top
-                scale: root.contentScale
+                squeeze: root.squeeze
                 forceCircle: true
                 downAction: () => {
                     root.setCollapsed(true);
                 }
                 contentItem: MaterialSymbol {
                     text: "keyboard_arrow_down"
-                    iconSize: Appearance.font.pixelSize.larger
+                    iconSize: Appearance.font.pixelSize.larger * root.squeeze
                     horizontalAlignment: Text.AlignHCenter
                     color: Appearance.colors.colOnLayer1
                 }
@@ -205,7 +206,13 @@ Rectangle {
                 id: tabStack
                 anchors.fill: parent
                 anchors.bottomMargin: -anchors.topMargin
-                scale: root.contentScale
+
+                Binding {
+                    target: tabStack.item
+                    property: "squeeze"
+                    value: root.squeeze
+                    when: tabStack.item !== null
+                }
 
                 Component.onCompleted: {
                     tabStack.source = root.tabs[root.selectedTab].widget;

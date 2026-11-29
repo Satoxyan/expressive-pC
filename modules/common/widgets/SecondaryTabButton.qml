@@ -11,6 +11,7 @@ TabButton {
     property string buttonText
     property string buttonIcon
     property int rippleDuration: 1200
+    property real squeeze: 1
     property int tabContentWidth: buttonBackground.width - buttonBackground.radius*2
 
     property color colBackground: ColorUtils.transparentize(Appearance.colors.colSurfaceContainer)
@@ -91,10 +92,10 @@ TabButton {
         id: buttonBackground
         anchors {
             fill: parent
-            margins: 3
+            margins: 3 * root.squeeze
         }
         radius: Appearance?.rounding.normal
-        implicitHeight: 42
+        implicitHeight: 42 * root.squeeze
         color: (root.hovered ? root.colBackgroundHover : root.colBackground)
         layer.enabled: ripple.opacity > 0
         layer.effect: OpacityMask {
@@ -149,7 +150,7 @@ TabButton {
                 id: iconLoader
                 active: buttonIcon?.length > 0
                 sourceComponent: buttonIcon?.length > 0 ? materialSymbolComponent : null
-                Layout.rightMargin: 5
+                Layout.rightMargin: 5 * root.squeeze
             }
 
             Component {
@@ -157,7 +158,7 @@ TabButton {
                 MaterialSymbol {
                     verticalAlignment: Text.AlignVCenter
                     text: buttonIcon
-                    iconSize: Appearance.font.pixelSize.huge
+                    iconSize: Appearance.font.pixelSize.huge * root.squeeze
                     fill: root.checked ? 1 : 0
                     color: root.checked ? Appearance.colors.colPrimary : Appearance.colors.colOnLayer1
                     Behavior on color {
@@ -168,7 +169,7 @@ TabButton {
             StyledText {
                 id: buttonTextWidget
                 verticalAlignment: Text.AlignVCenter
-                font.pixelSize: Appearance.font.pixelSize.small
+                font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
                 color: root.checked ? Appearance.colors.colPrimary : Appearance.colors.colOnLayer1
                 text: buttonText
                 Behavior on color {

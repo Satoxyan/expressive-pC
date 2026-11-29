@@ -6,7 +6,8 @@ import qs.modules.common.models
 
 TabBar {
     id: root
-    property real indicatorPadding: 8
+    property real squeeze: 1
+    property real indicatorPadding: 8 * root.squeeze
     Layout.fillWidth: true
 
     background: Item {
@@ -33,7 +34,7 @@ TabBar {
                 id: idxPair
                 index: root.currentIndex
             }
-            height: 3
+            height: 3 * root.squeeze
             x: Math.min(idxPair.idx1, idxPair.idx2) * baseWidth + root.indicatorPadding
             width: ((Math.max(idxPair.idx1, idxPair.idx2) + 1) * baseWidth - root.indicatorPadding) - x
         }

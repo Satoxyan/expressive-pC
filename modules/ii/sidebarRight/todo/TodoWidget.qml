@@ -7,6 +7,7 @@ import QtQuick.Layouts
 
 Item {
     id: root
+    property real squeeze: 1
     property var tabButtonList: [{"icon": "checklist", "name": Translation.tr("Unfinished")}, {"name": Translation.tr("Done"), "icon": "check_circle"}]
     property bool showAddDialog: false
     property int dialogMargins: 20
@@ -40,11 +41,13 @@ Item {
 
         SecondaryTabBar {
             id: tabBar
+            squeeze: root.squeeze
             currentIndex: swipeView.currentIndex
 
             Repeater {
                 model: root.tabButtonList
                 delegate: SecondaryTabButton {
+                    squeeze: root.squeeze
                     buttonText: modelData.name
                     buttonIcon: modelData.icon
                 }
@@ -53,7 +56,7 @@ Item {
 
         SwipeView {
             id: swipeView
-            Layout.topMargin: 10
+            Layout.topMargin: 10 * root.squeeze
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 10
@@ -62,7 +65,8 @@ Item {
 
             // To Do tab
             TaskList {
-                listBottomPadding: root.fabSize + root.fabMargins * 2
+                squeeze: root.squeeze
+                listBottomPadding: (root.fabSize + root.fabMargins * 2) * root.squeeze
                 emptyPlaceholderIcon: "check_circle"
                 emptyPlaceholderText: Translation.tr("Nothing here!")
                 taskList: Todo.list
@@ -70,7 +74,8 @@ Item {
                     .filter(function(item) { return !item.done; })
             }
             TaskList {
-                listBottomPadding: root.fabSize + root.fabMargins * 2
+                squeeze: root.squeeze
+                listBottomPadding: (root.fabSize + root.fabMargins * 2) * root.squeeze
                 emptyPlaceholderIcon: "checklist"
                 emptyPlaceholderText: Translation.tr("Finished tasks will go here")
                 taskList: Todo.list
@@ -91,8 +96,9 @@ Item {
         id: fabButton
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.rightMargin: root.fabMargins
-        anchors.bottomMargin: root.fabMargins
+        anchors.rightMargin: root.fabMargins * root.squeeze
+        anchors.bottomMargin: root.fabMargins * root.squeeze
+        baseSize: 56 * root.squeeze
 
         onClicked: root.showAddDialog = true
         iconText: "add"
@@ -136,7 +142,7 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: root.dialogMargins
+            anchors.margins: root.dialogMargins * root.squeeze
             implicitHeight: dialogColumnLayout.implicitHeight
 
             color: Appearance.m3colors.m3surfaceContainerHigh
@@ -154,15 +160,15 @@ Item {
             ColumnLayout {
                 id: dialogColumnLayout
                 anchors.fill: parent
-                spacing: 16
+                spacing: 16 * root.squeeze
 
                 StyledText {
-                    Layout.topMargin: 16
-                    Layout.leftMargin: 16
-                    Layout.rightMargin: 16
+                    Layout.topMargin: 16 * root.squeeze
+                    Layout.leftMargin: 16 * root.squeeze
+                    Layout.rightMargin: 16 * root.squeeze
                     Layout.alignment: Qt.AlignLeft
                     color: Appearance.m3colors.m3onSurface
-                    font.pixelSize: Appearance.font.pixelSize.larger
+                    font.pixelSize: Appearance.font.pixelSize.larger * root.squeeze
                     text: Translation.tr("Add task")
                 }
 
@@ -170,9 +176,9 @@ Item {
                     id: todoInput
                     ContextMenu.menu: StyledTextEditMenu { editor: todoInput }
                     Layout.fillWidth: true
-                    Layout.leftMargin: 16
-                    Layout.rightMargin: 16
-                    padding: 10
+                    Layout.leftMargin: 16 * root.squeeze
+                    Layout.rightMargin: 16 * root.squeeze
+                    padding: 10 * root.squeeze
                     color: activeFocus ? Appearance.m3colors.m3onSurface : Appearance.m3colors.m3onSurfaceVariant
                     renderType: Text.NativeRendering
                     selectedTextColor: Appearance.m3colors.m3onSecondaryContainer
@@ -198,9 +204,9 @@ Item {
                 }
 
                 RowLayout {
-                    Layout.bottomMargin: 16
-                    Layout.leftMargin: 16
-                    Layout.rightMargin: 16
+                    Layout.bottomMargin: 16 * root.squeeze
+                    Layout.leftMargin: 16 * root.squeeze
+                    Layout.rightMargin: 16 * root.squeeze
                     Layout.alignment: Qt.AlignRight
                     spacing: 5
 

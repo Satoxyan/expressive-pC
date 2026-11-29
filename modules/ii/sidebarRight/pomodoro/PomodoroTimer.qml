@@ -10,6 +10,7 @@ import Quickshell
 Item {
     id: root
 
+    property real squeeze: 1
     implicitHeight: contentColumn.implicitHeight
     implicitWidth: contentColumn.implicitWidth
     readonly property color stateColor: TimerService.pomodoroBreak ? Appearance.colors.colTertiaryContainer : Appearance.colors.colSecondaryContainer
@@ -22,27 +23,27 @@ Item {
         width: parent.width
         height: implicitHeight
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 10
+        spacing: 10 * root.squeeze
 
         // The Pomodoro timer circle
         CircularProgress {
             Layout.alignment: Qt.AlignHCenter
-            lineWidth: 10
+            lineWidth: 10 * root.squeeze
             value: {
                 return TimerService.pomodoroSecondsLeft / TimerService.pomodoroLapDuration;
             }
-            implicitSize: 200
+            implicitSize: 200 * root.squeeze
             colPrimary: root.stateTextColor
             colSecondary: root.stateColor
             enableAnimation: true
 
             ColumnLayout {
                 anchors.centerIn: parent
-                spacing: 2
+                spacing: 2 * root.squeeze
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * root.squeeze
                     horizontalAlignment: Text.AlignHCenter
                     text: {
                         let minutes = Math.floor(TimerService.pomodoroSecondsLeft / 60).toString().padStart(2, '0');
@@ -50,14 +51,14 @@ Item {
                         return `${minutes}:${seconds}`;
                     }
                     font.family: Appearance.font.family.main
-                    font.pixelSize: 40
+                    font.pixelSize: 40 * root.squeeze
                     font.weight: Font.DemiBold
                     color: Appearance.m3colors.m3onSurface
                 }
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.stateLabel
-                    font.pixelSize: Appearance.font.pixelSize.normal
+                    font.pixelSize: Appearance.font.pixelSize.normal * root.squeeze
                     color: Appearance.colors.colSubtext
                 }
             }
@@ -70,22 +71,23 @@ Item {
                     right: parent.right
                     bottom: parent.bottom
                 }
-                implicitWidth: 58
-                implicitHeight: 36
+                implicitWidth: 58 * root.squeeze
+                implicitHeight: 36 * root.squeeze
 
                 RowLayout {
                     anchors.centerIn: parent
-                    spacing: 3
+                    spacing: 3 * root.squeeze
 
                     MaterialSymbol {
                         text: "repeat"
-                        iconSize: 14
+                        iconSize: 14 * root.squeeze
                         color: root.stateTextColor
                     }
 
                     StyledText {
                         id: cycleText
                         font.family: Appearance.font.family.main
+                        font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
                         font.weight: Font.DemiBold
                         color: root.stateTextColor
                         text: `${root.cyclePosition}/${TimerService.cyclesBeforeLongBreak}`
@@ -96,15 +98,15 @@ Item {
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 5
+            spacing: 5 * root.squeeze
 
             Repeater {
                 model: TimerService.cyclesBeforeLongBreak
 
                 Rectangle {
                     required property int index
-                    implicitWidth: index === TimerService.pomodoroCycle ? 18 : 8
-                    implicitHeight: 8
+                    implicitWidth: (index === TimerService.pomodoroCycle ? 18 : 8) * root.squeeze
+                    implicitHeight: 8 * root.squeeze
                     radius: Appearance.rounding.full
                     color: index <= TimerService.pomodoroCycle ? root.stateTextColor : Appearance.colors.colLayer2
 
@@ -121,7 +123,7 @@ Item {
         // The Start/Stop and Reset buttons
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 10
+            spacing: 10 * root.squeeze
 
             RippleButton {
                 buttonRadius: Appearance.rounding.full
@@ -131,9 +133,9 @@ Item {
                     text: TimerService.pomodoroRunning ? Translation.tr("Pause") : (TimerService.pomodoroSecondsLeft === TimerService.focusTime) ? Translation.tr("Start") : Translation.tr("Resume")
                     color: TimerService.pomodoroRunning ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnPrimary
                 }
-                implicitHeight: 38
-                implicitWidth: 96
-                font.pixelSize: Appearance.font.pixelSize.larger
+                implicitHeight: 38 * root.squeeze
+                implicitWidth: 96 * root.squeeze
+                font.pixelSize: Appearance.font.pixelSize.larger * root.squeeze
                 onClicked: TimerService.togglePomodoro()
                 colBackground: TimerService.pomodoroRunning ? Appearance.colors.colSecondaryContainer : Appearance.colors.colPrimary
                 colBackgroundHover: TimerService.pomodoroRunning ? Appearance.colors.colSecondaryContainer : Appearance.colors.colPrimary
@@ -141,13 +143,13 @@ Item {
 
             RippleButton {
                 buttonRadius: Appearance.rounding.full
-                implicitHeight: 38
-                implicitWidth: 96
+                implicitHeight: 38 * root.squeeze
+                implicitWidth: 96 * root.squeeze
 
                 onClicked: TimerService.resetPomodoro()
                 enabled: (TimerService.pomodoroSecondsLeft < TimerService.pomodoroLapDuration) || TimerService.pomodoroCycle > 0 || TimerService.pomodoroBreak
 
-                font.pixelSize: Appearance.font.pixelSize.larger
+                font.pixelSize: Appearance.font.pixelSize.larger * root.squeeze
                 colBackground: Appearance.colors.colErrorContainer
                 colBackgroundHover: Appearance.colors.colErrorContainerHover
                 colRipple: Appearance.colors.colErrorContainerActive

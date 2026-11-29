@@ -7,9 +7,10 @@ RippleButton {
     property string buttonText: ""
     property string tooltipText: ""
     property bool forceCircle: false
+    property real squeeze: 1
 
-    implicitHeight: 30
-    implicitWidth: forceCircle ? implicitHeight : (contentItem.implicitWidth + 10 * 2)
+    implicitHeight: 30 * squeeze
+    implicitWidth: forceCircle ? implicitHeight : (contentItem.implicitWidth + 10 * 2 * squeeze)
     Behavior on implicitWidth {
         SmoothedAnimation {
             velocity: Appearance.animation.elementMove.velocity
@@ -25,7 +26,7 @@ RippleButton {
     contentItem: StyledText {
         text: buttonText
         horizontalAlignment: Text.AlignHCenter
-        font.pixelSize: Appearance.font.pixelSize.larger
+        font.pixelSize: Appearance.font.pixelSize.larger * button.squeeze
         color: Appearance.colors.colOnLayer1
     }
 

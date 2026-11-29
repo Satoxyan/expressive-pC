@@ -10,6 +10,7 @@ import Quickshell
 Item {
     id: root
     required property var taskList
+    property real squeeze: 1
     property string emptyPlaceholderIcon
     property string emptyPlaceholderText
     property int todoListItemSpacing: 5
@@ -19,7 +20,7 @@ Item {
     StyledListView {
         id: listView
         anchors.fill: parent
-        spacing: root.todoListItemSpacing
+        spacing: root.todoListItemSpacing * root.squeeze
         animateAppearance: false
         model: ScriptModel {
             values: root.taskList
@@ -61,21 +62,23 @@ Item {
                     StyledText {
                         id: todoContentText
                         Layout.fillWidth: true // Needed for wrapping
-                        Layout.leftMargin: 10
-                        Layout.rightMargin: 10
-                        Layout.topMargin: todoListItemPadding
+                        Layout.leftMargin: 10 * root.squeeze
+                        Layout.rightMargin: 10 * root.squeeze
+                        Layout.topMargin: todoListItemPadding * root.squeeze
+                        font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
                         text: todoItem.modelData.content
                         wrapMode: Text.Wrap
                     }
                     RowLayout {
-                        Layout.leftMargin: 10
-                        Layout.rightMargin: 10
-                        Layout.bottomMargin: todoListItemPadding
+                        Layout.leftMargin: 10 * root.squeeze
+                        Layout.rightMargin: 10 * root.squeeze
+                        Layout.bottomMargin: todoListItemPadding * root.squeeze
                         Item {
                             Layout.fillWidth: true
                         }
                         TodoItemActionButton {
                             Layout.fillWidth: false
+                            squeeze: root.squeeze
                             onClicked: {
                                 if (!todoItem.modelData.done)
                                     Todo.markDone(todoItem.modelData.originalIndex);
@@ -86,12 +89,13 @@ Item {
                                 anchors.centerIn: parent
                                 horizontalAlignment: Text.AlignHCenter
                                 text: todoItem.modelData.done ? "remove_done" : "check"
-                                iconSize: Appearance.font.pixelSize.larger
+                                iconSize: Appearance.font.pixelSize.larger * root.squeeze
                                 color: Appearance.colors.colOnLayer1
                             }
                         }
                         TodoItemActionButton {
                             Layout.fillWidth: false
+                            squeeze: root.squeeze
                             onClicked: {
                                 Todo.deleteItem(todoItem.modelData.originalIndex);
                             }
@@ -99,7 +103,7 @@ Item {
                                 anchors.centerIn: parent
                                 horizontalAlignment: Text.AlignHCenter
                                 text: "delete_forever"
-                                iconSize: Appearance.font.pixelSize.larger
+                                iconSize: Appearance.font.pixelSize.larger * root.squeeze
                                 color: Appearance.colors.colOnLayer1
                             }
                         }
@@ -121,17 +125,17 @@ Item {
 
         ColumnLayout {
             anchors.centerIn: parent
-            spacing: 5
+            spacing: 5 * root.squeeze
 
             MaterialSymbol {
                 Layout.alignment: Qt.AlignHCenter
-                iconSize: 55
+                iconSize: 55 * root.squeeze
                 color: Appearance.m3colors.m3outline
                 text: emptyPlaceholderIcon
             }
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                font.pixelSize: Appearance.font.pixelSize.normal
+                font.pixelSize: Appearance.font.pixelSize.normal * root.squeeze
                 color: Appearance.m3colors.m3outline
                 horizontalAlignment: Text.AlignHCenter
                 text: emptyPlaceholderText

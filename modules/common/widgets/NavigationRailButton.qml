@@ -14,10 +14,11 @@ TabButton {
     property string buttonText
     property bool expanded: false
     property bool showToggledHighlight: true
-    readonly property real visualWidth: root.expanded ? root.baseSize + 20 + itemText.implicitWidth : root.baseSize
+    readonly property real visualWidth: root.expanded ? root.baseSize * root.squeeze + 20 * root.squeeze + itemText.implicitWidth : root.baseSize * root.squeeze
 
+    property real squeeze: 1
     property real baseSize: Config.options.settings.style === "minimal" ? 46 : 56
-    property real baseHighlightHeight: 32
+    property real baseHighlightHeight: 32 * root.squeeze
     property real highlightCollapsedTopMargin: 8
     padding: 0
 
@@ -25,7 +26,7 @@ TabButton {
     // nav rail, even if the item container hugs its contents.
     Layout.fillWidth: true
     // implicitWidth: contentItem.implicitWidth
-    implicitHeight: baseSize
+    implicitHeight: baseSize * root.squeeze
 
     background: null
     PointingHandInteraction {}
@@ -92,7 +93,7 @@ TabButton {
 
         Item {
             id: itemIconBackground
-            implicitWidth: root.baseSize
+            implicitWidth: root.baseSize * root.squeeze
             implicitHeight: root.baseHighlightHeight
             anchors {
                 left: parent.left
@@ -102,7 +103,7 @@ TabButton {
                 id: navRailButtonIcon
                 rotation: root.buttonIconRotation
                 anchors.centerIn: parent
-                iconSize: 24
+                iconSize: 24 * root.squeeze
                 fill: toggled ? 1 : 0
                 font.weight: (toggled || root.hovered) ? Font.DemiBold : Font.Normal
                 text: buttonIcon
@@ -119,7 +120,7 @@ TabButton {
             visible: Config.options.settings.style !== "minimal"
             anchors {
                 top: itemIconBackground.bottom
-                topMargin: 2
+                topMargin: 2 * root.squeeze
                 horizontalCenter: itemIconBackground.horizontalCenter
             }
             states: State {
@@ -143,7 +144,7 @@ TabButton {
                 }
             }
             text: buttonText
-            font.pixelSize: 14
+            font.pixelSize: 14 * root.squeeze
             color: Appearance.colors.colOnLayer1
         }
     }

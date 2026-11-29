@@ -14,7 +14,7 @@ Item {
     Layout.topMargin: 25
 
     Rectangle {
-        property real itemHeight: tabBarColumn.children[0]?.baseSize ?? 56
+        property real itemHeight: tabBarColumn.children[0]?.implicitHeight ?? 56
         property real baseHighlightHeight: tabBarColumn.children[0]?.baseHighlightHeight ?? 56
         anchors {
             top: tabBarColumn.top

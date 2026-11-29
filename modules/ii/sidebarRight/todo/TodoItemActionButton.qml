@@ -6,8 +6,9 @@ RippleButton {
     id: button
     property string buttonText: ""
     property string tooltipText: ""
+    property real squeeze: 1
 
-    implicitHeight: 30
+    implicitHeight: 30 * squeeze
     implicitWidth: implicitHeight
 
     Behavior on implicitWidth {
@@ -21,7 +22,7 @@ RippleButton {
     contentItem: StyledText {
         text: buttonText
         horizontalAlignment: Text.AlignHCenter
-        font.pixelSize: Appearance.font.pixelSize.larger
+        font.pixelSize: Appearance.font.pixelSize.larger * button.squeeze
         color: Appearance.colors.colOnLayer1
     }
 

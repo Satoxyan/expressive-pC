@@ -7,6 +7,7 @@ import QtQuick.Layouts
 
 Item {
     id: root
+    property real squeeze: 1
     property var tabButtonList: [
         {"name": Translation.tr("Timer"), "icon": "search_activity"},
         {"name": Translation.tr("Customize"), "icon": "tune"}
@@ -40,11 +41,13 @@ Item {
 
         SecondaryTabBar {
             id: tabBar
+            squeeze: root.squeeze
             currentIndex: swipeView.currentIndex
 
             Repeater {
                 model: root.tabButtonList
                 delegate: SecondaryTabButton {
+                    squeeze: root.squeeze
                     buttonText: modelData.name
                     buttonIcon: modelData.icon
                 }
@@ -53,7 +56,7 @@ Item {
 
         SwipeView {
             id: swipeView
-            Layout.topMargin: 10
+            Layout.topMargin: 10 * root.squeeze
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 10
@@ -61,8 +64,12 @@ Item {
             currentIndex: tabBar.currentIndex
 
             // Tabs
-            PomodoroTimer {}
-            PomodoroSettings {}
+            PomodoroTimer {
+                squeeze: root.squeeze
+            }
+            PomodoroSettings {
+                squeeze: root.squeeze
+            }
         }
     }
 }

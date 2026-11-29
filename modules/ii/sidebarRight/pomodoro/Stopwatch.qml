@@ -9,15 +9,16 @@ import Quickshell
 
 Item {
     id: stopwatchTab
+    property real squeeze: 1
     Layout.fillWidth: true
     Layout.fillHeight: true
 
     Item {
         anchors {
             fill: parent
-            topMargin: 8
-            leftMargin: 16
-            rightMargin: 16
+            topMargin: 8 * stopwatchTab.squeeze
+            leftMargin: 16 * stopwatchTab.squeeze
+            rightMargin: 16 * stopwatchTab.squeeze
         }
 
         RowLayout { // Elapsed
@@ -52,7 +53,7 @@ Item {
             spacing: 0
             StyledText {
                 // Layout.preferredWidth: elapsedIndicator.width * 0.6 // Prevent shakiness
-                font.pixelSize: 40
+                font.pixelSize: 40 * stopwatchTab.squeeze
                 font.features: { "tnum": 1 }
                 color: Appearance.m3colors.m3onSurface
                 text: {
@@ -64,7 +65,7 @@ Item {
             }
             StyledText {
                 Layout.fillWidth: true
-                font.pixelSize: 40
+                font.pixelSize: 40 * stopwatchTab.squeeze
                 font.features: { "tnum": 1 }
                 color: Appearance.colors.colSubtext
                 text: {
@@ -81,10 +82,10 @@ Item {
                 bottom: controlButtons.top
                 left: parent.left
                 right: parent.right
-                topMargin: 16
-                bottomMargin: 16
+                topMargin: 16 * stopwatchTab.squeeze
+                bottomMargin: 16 * stopwatchTab.squeeze
             }
-            spacing: 4
+            spacing: 4 * stopwatchTab.squeeze
             clip: true
             popin: true
 
@@ -96,8 +97,8 @@ Item {
                 id: lapItem
                 required property int index
                 required property var modelData
-                property var horizontalPadding: 10
-                property var verticalPadding: 6
+                property var horizontalPadding: 10 * stopwatchTab.squeeze
+                property var verticalPadding: 6 * stopwatchTab.squeeze
                 width: lapsList.width
                 implicitHeight: lapRow.implicitHeight + verticalPadding * 2
                 implicitWidth: lapRow.implicitWidth + horizontalPadding * 2
@@ -115,13 +116,13 @@ Item {
                     }
 
                     StyledText {
-                        font.pixelSize: Appearance.font.pixelSize.small
+                        font.pixelSize: Appearance.font.pixelSize.small * stopwatchTab.squeeze
                         color: Appearance.colors.colSubtext
                         text: `${TimerService.stopwatchLaps.length - lapItem.index}.`
                     }
 
                     StyledText {
-                        font.pixelSize: Appearance.font.pixelSize.small
+                        font.pixelSize: Appearance.font.pixelSize.small * stopwatchTab.squeeze
                         text: {
                             const lapTime = lapItem.modelData
                             const _10ms = (Math.floor(lapTime) % 100).toString().padStart(2, '0')
@@ -135,7 +136,7 @@ Item {
                     Item { Layout.fillWidth: true }
 
                     StyledText {
-                        font.pixelSize: Appearance.font.pixelSize.smaller
+                        font.pixelSize: Appearance.font.pixelSize.smaller * stopwatchTab.squeeze
                         color: Appearance.colors.colPrimary
                         text: {
                             const originalIndex = TimerService.stopwatchLaps.length - lapItem.index - 1
@@ -157,14 +158,14 @@ Item {
             anchors {
                 horizontalCenter: parent.horizontalCenter
                 bottom: parent.bottom
-                bottomMargin: 6
+                bottomMargin: 6 * stopwatchTab.squeeze
             }
-            spacing: 4
+            spacing: 4 * stopwatchTab.squeeze
 
             RippleButton {
-                Layout.preferredHeight: 35
-                Layout.preferredWidth: 90
-                font.pixelSize: Appearance.font.pixelSize.larger
+                Layout.preferredHeight: 35 * stopwatchTab.squeeze
+                Layout.preferredWidth: 90 * stopwatchTab.squeeze
+                font.pixelSize: Appearance.font.pixelSize.larger * stopwatchTab.squeeze
 
                 onClicked: {
                     TimerService.toggleStopwatch()
@@ -182,9 +183,9 @@ Item {
             }
 
             RippleButton {
-                implicitHeight: 35
-                implicitWidth: 90
-                font.pixelSize: Appearance.font.pixelSize.larger
+                implicitHeight: 35 * stopwatchTab.squeeze
+                implicitWidth: 90 * stopwatchTab.squeeze
+                font.pixelSize: Appearance.font.pixelSize.larger * stopwatchTab.squeeze
 
                 onClicked: {
                     if (TimerService.stopwatchRunning) 

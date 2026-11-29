@@ -6,13 +6,15 @@ import QtQuick
 import QtQuick.Layouts
 
 Item {
+    id: root
     // Layout.topMargin: 10
     anchors.topMargin: 10
     property int monthShift: 0
+    property real squeeze: 1
     property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift)
     property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0)
     width: calendarColumn.width
-    implicitHeight: calendarColumn.height + 10 * 2
+    implicitHeight: calendarColumn.height + 10 * 2 * root.squeeze
 
     Keys.onPressed: (event) => {
         if ((event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)
@@ -39,14 +41,15 @@ Item {
     ColumnLayout {
         id: calendarColumn
         anchors.centerIn: parent
-        spacing: 5
+        spacing: 5 * root.squeeze
 
         // Calendar header
         RowLayout {
             Layout.fillWidth: true
-            spacing: 5
+            spacing: 5 * root.squeeze
             CalendarHeaderButton {
                 clip: true
+                squeeze: root.squeeze
                 buttonText: `${monthShift != 0 ? "• " : ""}${viewingDate.toLocaleDateString(DateTime.locale, "MMMM yyyy")}`
                 tooltipText: (monthShift === 0) ? "" : Translation.tr("Jump to current month")
                 downAction: () => {
@@ -59,24 +62,26 @@ Item {
             }
             CalendarHeaderButton {
                 forceCircle: true
+                squeeze: root.squeeze
                 downAction: () => {
                     monthShift--;
                 }
                 contentItem: MaterialSymbol {
                     text: "chevron_left"
-                    iconSize: Appearance.font.pixelSize.larger
+                    iconSize: Appearance.font.pixelSize.larger * root.squeeze
                     horizontalAlignment: Text.AlignHCenter
                     color: Appearance.colors.colOnLayer1
                 }
             }
             CalendarHeaderButton {
                 forceCircle: true
+                squeeze: root.squeeze
                 downAction: () => {
                     monthShift++;
                 }
                 contentItem: MaterialSymbol {
                     text: "chevron_right"
-                    iconSize: Appearance.font.pixelSize.larger
+                    iconSize: Appearance.font.pixelSize.larger * root.squeeze
                     horizontalAlignment: Text.AlignHCenter
                     color: Appearance.colors.colOnLayer1
                 }
@@ -88,13 +93,14 @@ Item {
             id: weekDaysRow
             Layout.alignment: Qt.AlignHCenter
             Layout.fillHeight: false
-            spacing: 5
+            spacing: 5 * root.squeeze
             Repeater {
                 model: CalendarLayout.weekDays
                 delegate: CalendarDayButton {
                     day: Translation.tr(modelData.day)
                     isToday: modelData.today
                     bold: true
+                    squeeze: root.squeeze
                     enabled: false
                 }
             }
@@ -108,12 +114,13 @@ Item {
             delegate: RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillHeight: false
-                spacing: 5
+                spacing: 5 * root.squeeze
                 Repeater {
                     model: Array(7).fill(modelData)
                     delegate: CalendarDayButton {
                         day: calendarLayout[modelData][index].day
                         isToday: calendarLayout[modelData][index].today
+                        squeeze: root.squeeze
                     }
                 }
             }

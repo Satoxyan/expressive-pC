@@ -8,6 +8,8 @@ import QtQuick.Layouts
 StyledFlickable {
     id: root
 
+    property real squeeze: 1
+
     clip: true
     contentWidth: width
     contentHeight: settingsColumn.implicitHeight
@@ -43,54 +45,54 @@ StyledFlickable {
     ColumnLayout {
         id: settingsColumn
         width: root.width
-        spacing: 10
+        spacing: 10 * root.squeeze
 
         Rectangle {
             Layout.fillWidth: true
             Layout.leftMargin: 4
             Layout.rightMargin: 12
-            implicitHeight: 108
+            implicitHeight: 108 * root.squeeze
             radius: Appearance.rounding.normal
             color: Appearance.colors.colLayer2
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 8
+                anchors.margins: 12 * root.squeeze
+                spacing: 8 * root.squeeze
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 10
+                    spacing: 10 * root.squeeze
 
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
-                        implicitWidth: 42
-                        implicitHeight: 42
+                        implicitWidth: 42 * root.squeeze
+                        implicitHeight: 42 * root.squeeze
                         radius: Appearance.rounding.full
                         color: Appearance.colors.colSecondaryContainer
 
                         MaterialSymbol {
                             anchors.centerIn: parent
                             text: "search_activity"
-                            iconSize: Appearance.font.pixelSize.hugeass
+                            iconSize: Appearance.font.pixelSize.hugeass * root.squeeze
                             color: Appearance.colors.colOnSecondaryContainer
                         }
                     }
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 1
+                        spacing: 1 * root.squeeze
 
                         StyledText {
                             text: Translation.tr("Focus profile")
-                            font.pixelSize: Appearance.font.pixelSize.normal
+                            font.pixelSize: Appearance.font.pixelSize.normal * root.squeeze
                             font.weight: Font.Medium
                             color: Appearance.colors.colOnLayer2
                         }
 
                         StyledText {
                             text: `${root.minutes("focus")} / ${root.minutes("breakTime")} / ${root.minutes("longBreak")} min  •  ${Config.options.time.pomodoro.cyclesBeforeLongBreak} cycles`
-                            font.pixelSize: Appearance.font.pixelSize.smaller
+                            font.pixelSize: Appearance.font.pixelSize.smaller * root.squeeze
                             color: Appearance.colors.colSubtext
                         }
                     }
@@ -98,7 +100,7 @@ StyledFlickable {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 8 * root.squeeze
 
                     ProfileChip {
                         iconName: "search_activity"
@@ -238,7 +240,7 @@ StyledFlickable {
 
             RippleButton {
                 Layout.fillWidth: true
-                implicitHeight: 40
+                implicitHeight: 40 * root.squeeze
                 buttonRadius: Appearance.rounding.full
                 colBackground: Appearance.colors.colLayer2
                 colBackgroundHover: Appearance.colors.colLayer2Hover
@@ -278,7 +280,7 @@ StyledFlickable {
         property string label
 
         Layout.fillWidth: true
-        implicitHeight: 34
+        implicitHeight: 34 * root.squeeze
         buttonRadius: Appearance.rounding.full
         colBackground: Appearance.colors.colLayer2
         colBackgroundHover: Appearance.colors.colLayer2Hover
@@ -300,23 +302,23 @@ StyledFlickable {
         property color textColor
 
         Layout.fillWidth: true
-        implicitHeight: 28
+        implicitHeight: 28 * root.squeeze
         radius: Appearance.rounding.full
 
         RowLayout {
             anchors.centerIn: parent
-            spacing: 4
+            spacing: 4 * root.squeeze
 
             MaterialSymbol {
                 text: parent.parent.iconName
-                iconSize: 14
+                iconSize: 14 * root.squeeze
                 color: parent.parent.textColor
             }
 
             StyledText {
                 text: parent.parent.label
                 font.family: Appearance.font.family.main
-                font.pixelSize: Appearance.font.pixelSize.smaller
+                font.pixelSize: Appearance.font.pixelSize.smaller * root.squeeze
                 font.weight: Font.DemiBold
                 color: parent.parent.textColor
             }
