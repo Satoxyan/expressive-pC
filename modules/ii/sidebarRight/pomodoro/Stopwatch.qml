@@ -165,7 +165,6 @@ Item {
             RippleButton {
                 Layout.preferredHeight: 35 * stopwatchTab.squeeze
                 Layout.preferredWidth: 90 * stopwatchTab.squeeze
-                font.pixelSize: Appearance.font.pixelSize.larger * stopwatchTab.squeeze
 
                 onClicked: {
                     TimerService.toggleStopwatch()
@@ -179,13 +178,13 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     color: TimerService.stopwatchRunning ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnPrimary
                     text: TimerService.stopwatchRunning ? Translation.tr("Pause") : TimerService.stopwatchTime === 0 ? Translation.tr("Start") : Translation.tr("Resume")
+                    font.pixelSize: Appearance.font.pixelSize.small * stopwatchTab.squeeze
                 }
             }
 
             RippleButton {
                 implicitHeight: 35 * stopwatchTab.squeeze
                 implicitWidth: 90 * stopwatchTab.squeeze
-                font.pixelSize: Appearance.font.pixelSize.larger * stopwatchTab.squeeze
 
                 onClicked: {
                     if (TimerService.stopwatchRunning) 
@@ -203,6 +202,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: TimerService.stopwatchRunning ? Translation.tr("Lap") : Translation.tr("Reset")
                     color: TimerService.stopwatchRunning ? Appearance.colors.colOnLayer2 : Appearance.colors.colOnErrorContainer
+                    font.pixelSize: Appearance.font.pixelSize.small * stopwatchTab.squeeze
                 }
             }
         }

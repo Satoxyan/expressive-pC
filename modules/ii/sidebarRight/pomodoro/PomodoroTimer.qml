@@ -111,6 +111,7 @@ Item {
                     color: index <= TimerService.pomodoroCycle ? root.stateTextColor : Appearance.colors.colLayer2
 
                     Behavior on implicitWidth {
+                        enabled: root.squeeze >= 1
                         animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                     }
                     Behavior on color {
@@ -132,10 +133,10 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: TimerService.pomodoroRunning ? Translation.tr("Pause") : (TimerService.pomodoroSecondsLeft === TimerService.focusTime) ? Translation.tr("Start") : Translation.tr("Resume")
                     color: TimerService.pomodoroRunning ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnPrimary
+                    font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
                 }
                 implicitHeight: 38 * root.squeeze
                 implicitWidth: 96 * root.squeeze
-                font.pixelSize: Appearance.font.pixelSize.larger * root.squeeze
                 onClicked: TimerService.togglePomodoro()
                 colBackground: TimerService.pomodoroRunning ? Appearance.colors.colSecondaryContainer : Appearance.colors.colPrimary
                 colBackgroundHover: TimerService.pomodoroRunning ? Appearance.colors.colSecondaryContainer : Appearance.colors.colPrimary
@@ -149,7 +150,6 @@ Item {
                 onClicked: TimerService.resetPomodoro()
                 enabled: (TimerService.pomodoroSecondsLeft < TimerService.pomodoroLapDuration) || TimerService.pomodoroCycle > 0 || TimerService.pomodoroBreak
 
-                font.pixelSize: Appearance.font.pixelSize.larger * root.squeeze
                 colBackground: Appearance.colors.colErrorContainer
                 colBackgroundHover: Appearance.colors.colErrorContainerHover
                 colRipple: Appearance.colors.colErrorContainerActive
@@ -159,6 +159,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: Translation.tr("Reset")
                     color: Appearance.colors.colOnErrorContainer
+                    font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
                 }
             }
         }

@@ -13,7 +13,7 @@ Item {
     property real squeeze: 1
     property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift)
     property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0)
-    width: calendarColumn.width
+    width: parent ? parent.width : calendarColumn.width
     implicitHeight: calendarColumn.height + 10 * 2 * root.squeeze
 
     Keys.onPressed: (event) => {
@@ -41,6 +41,7 @@ Item {
     ColumnLayout {
         id: calendarColumn
         anchors.centerIn: parent
+        width: parent.width
         spacing: 5 * root.squeeze
 
         // Calendar header
@@ -92,11 +93,13 @@ Item {
         RowLayout {
             id: weekDaysRow
             Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
             Layout.fillHeight: false
             spacing: 5 * root.squeeze
             Repeater {
                 model: CalendarLayout.weekDays
                 delegate: CalendarDayButton {
+                    Layout.fillWidth: true
                     day: Translation.tr(modelData.day)
                     isToday: modelData.today
                     bold: true
@@ -113,11 +116,13 @@ Item {
             model: 6
             delegate: RowLayout {
                 Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
                 Layout.fillHeight: false
                 spacing: 5 * root.squeeze
                 Repeater {
                     model: Array(7).fill(modelData)
                     delegate: CalendarDayButton {
+                        Layout.fillWidth: true
                         day: calendarLayout[modelData][index].day
                         isToday: calendarLayout[modelData][index].today
                         squeeze: root.squeeze

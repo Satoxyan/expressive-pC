@@ -11,12 +11,6 @@ RippleButton {
     implicitHeight: 30 * squeeze
     implicitWidth: implicitHeight
 
-    Behavior on implicitWidth {
-        SmoothedAnimation {
-            velocity: Appearance.animation.elementMove.velocity
-        }
-    }
-
     buttonRadius: Appearance.rounding.small
 
     contentItem: StyledText {

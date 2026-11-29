@@ -12,6 +12,7 @@ RippleButton {
     implicitHeight: 30 * squeeze
     implicitWidth: forceCircle ? implicitHeight : (contentItem.implicitWidth + 10 * 2 * squeeze)
     Behavior on implicitWidth {
+        enabled: button.squeeze >= 1
         SmoothedAnimation {
             velocity: Appearance.animation.elementMove.velocity
         }
