@@ -101,8 +101,7 @@ DashboardCard {
                     readonly property bool on: DesktopWidgets.isEnabled(modelData.key)
                     readonly property bool starred: DesktopWidgets.isStarred(modelData.key)
                     // Per-widget blur/tint config (same keys the default settings
-                    // page uses). visualizer doesn't consume them; customImage /
-                    // imageCard don't define them.
+                    // page uses). visualizer doesn't consume them.
                     readonly property var cfg: Config.options.background.widgets[modelData.key]
                     readonly property bool hasStyleBtns: cfg.blur !== undefined && modelData.key !== "visualizer"
 

@@ -152,13 +152,14 @@ AbstractBackgroundWidget {
             // cardRadius 0 — pemotongan bentuk sudah dilakukan OpacityMask imageShape.
             FastBlurred {
                 anchors.fill: parent
-                visible: root.imagePath === ""
+                visible: root.imagePath === "" && Config.options.background.widgets.customImage.blur
                 blurSource: root.imagePath === "" ? root.wallpaperItem : null
                 cardRadius: 0
                 // mapToItem di dalam sourceRect bukan dependency binding —
                 // sourceRect hanya dihitung ulang saat trackX/trackY berubah.
                 trackX: root.x
                 trackY: root.y
+                tintEnabled: Config.options.background.widgets.customImage.tintBlur
             }
 
             AnimatedImage {

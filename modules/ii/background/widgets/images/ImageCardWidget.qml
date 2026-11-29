@@ -130,7 +130,8 @@ AbstractBackgroundWidget {
         implicitHeight: root.widgetHeight
         widget: root
         glass: false
-        blurred: false
+        blurred: Config.options.background.widgets.imageCard.blur
+        tintEnabled: Config.options.background.widgets.imageCard.tintBlur
         color: "transparent"
 
         ClippingRectangle {

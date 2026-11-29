@@ -104,6 +104,19 @@ AbstractBackgroundWidget {
             animation: Appearance.animation.elementResize.numberAnimation.createObject(this)
         }
 
+        // Empty sticker placeholder: same wallpaper blur/tint as other widgets.
+        FastBlurred {
+            anchors.fill: parent
+            visible: root.imagePath === "" && Config.options.background.widgets.sticker.blur
+            blurSource: root.wallpaperItem
+            cardRadius: Appearance.rounding.normal
+            tint: Appearance.colors.colPrimaryContainer
+            tintOpacity: 0.55
+            tintEnabled: Config.options.background.widgets.sticker.tintBlur
+            trackX: root.x
+            trackY: root.y
+        }
+
         AnimatedImage {
             id: stickerImage
             anchors.fill: parent

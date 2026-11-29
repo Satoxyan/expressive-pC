@@ -500,7 +500,9 @@ AbstractBackgroundWidget {
                     anchors.fill: parent
                     widget: root
                     shadowed: false
-                    tint: Appearance.colors.colLayer1
+                    tint: Appearance.colors.colPrimaryContainer
+                    blurred: Config.options.background.widgets.userCard.blur
+                    tintEnabled: Config.options.background.widgets.userCard.tintBlur
                     clip: true
 
                     Item {

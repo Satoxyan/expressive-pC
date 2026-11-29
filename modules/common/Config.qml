@@ -670,6 +670,8 @@ Singleton {
 
                     property JsonObject customImage: JsonObject {
                         property bool enable: false
+                        property bool blur: true
+                        property bool tintBlur: true
                         property string placementStrategy: "free"
                         property real x: 400
                         property real y: 100
@@ -681,6 +683,8 @@ Singleton {
 
                     property JsonObject imageCard: JsonObject {
                         property bool enable: false
+                        property bool blur: true
+                        property bool tintBlur: true
                         property string placementStrategy: "free"
                         property real x: 400
                         property real y: 100
