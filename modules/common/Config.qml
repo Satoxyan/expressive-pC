@@ -45,6 +45,10 @@ Singleton {
         root.customImages = current.filter((_, i) => i !== index);
         _saveCustomImages();
     }
+    function clearCustomImages() {
+        root.customImages = [];
+        _saveCustomImages();
+    }
     // Persists without replacing the array (no rebuild/blink). Use for
     // values whose UI already reflects the change (e.g. drag position).
     function saveCustomImageProps(index, props) {
@@ -80,6 +84,10 @@ Singleton {
         root.imageCards = current.filter((_, i) => i !== index);
         _saveImageCards();
     }
+    function clearImageCards() {
+        root.imageCards = [];
+        _saveImageCards();
+    }
     // Persists without replacing the array (no rebuild/blink). Use for
     // values whose UI already reflects the change (e.g. drag position).
     function saveImageCardProps(index, props) {
@@ -111,6 +119,10 @@ Singleton {
     function removeSticker(index) {
         const current = Array.isArray(root.stickers) ? root.stickers : [];
         root.stickers = current.filter((_, i) => i !== index);
+        _saveStickers();
+    }
+    function clearStickers() {
+        root.stickers = [];
         _saveStickers();
     }
     function saveStickerProps(index, props) {
