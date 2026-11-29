@@ -88,6 +88,11 @@ Item {
         return root.fillMaxHeight > 0 ? Math.min(h, root.fillMaxHeight) : h
     }
 
+    function lastShownKey() {
+        const keys = root.shownKeys()
+        return keys.length > 0 ? keys[keys.length - 1] : ""
+    }
+
     function yForKey(key) {
         let y = 0
         for (let i = 0; i < root.workingOrder.length; i++) {
@@ -96,6 +101,11 @@ Item {
             if (!root.isShown(k)) continue
             y += root.effectiveHeight(k) + root.itemSpacing
         }
+        // Section terakhir tidak boleh tumpah ke luar kolom. Kalau section
+        // pemberi ruang sudah mentok (mis. media di paling bawah lalu lirik
+        // dibuka), tempelkan ke dasar kolom supaya dia tumbuh ke atas.
+        if (key === root.lastShownKey() && y + root.effectiveHeight(key) > root.height)
+            return Math.max(0, root.height - root.effectiveHeight(key))
         return y
     }
 
