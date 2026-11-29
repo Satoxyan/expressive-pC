@@ -13,10 +13,13 @@ Item {
     property real squeeze: 1
     property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift)
     property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0)
-    // Hari-hari melebar mengisi ruang hanya saat kalender menyusut. Di ukuran
-    // penuh kalender tetap selebar isinya dan di tengah, tidak menempel tepi panel.
-    readonly property bool stretched: root.squeeze < 1
-    width: root.stretched && parent ? parent.width : calendarColumn.width
+    // Lebar kolom ikut squeeze: di ukuran penuh kalender selebar isinya dan di
+    // tengah, makin menyusut makin melebar mengisi ruang, tapi selalu
+    // menyisakan 10 px ke tepi kiri/kanan panel.
+    readonly property real naturalWidth: calendarColumn.implicitWidth
+    readonly property real maxWidth: root.parent
+        ? Math.max(root.naturalWidth, root.parent.width - 20)
+        : root.naturalWidth
     implicitHeight: calendarColumn.height + 10 * 2 * root.squeeze
 
     Keys.onPressed: (event) => {
@@ -44,7 +47,7 @@ Item {
     ColumnLayout {
         id: calendarColumn
         anchors.centerIn: parent
-        width: root.stretched ? parent.width : implicitWidth
+        width: root.naturalWidth + (root.maxWidth - root.naturalWidth) * (1 - root.squeeze)
         spacing: 5 * root.squeeze
 
         // Calendar header
@@ -96,13 +99,13 @@ Item {
         RowLayout {
             id: weekDaysRow
             Layout.alignment: Qt.AlignHCenter
-            Layout.fillWidth: root.stretched
+            Layout.fillWidth: true
             Layout.fillHeight: false
             spacing: 5 * root.squeeze
             Repeater {
                 model: CalendarLayout.weekDays
                 delegate: CalendarDayButton {
-                    Layout.fillWidth: root.stretched
+                    Layout.fillWidth: true
                     day: Translation.tr(modelData.day)
                     isToday: modelData.today
                     bold: true
@@ -119,13 +122,13 @@ Item {
             model: 6
             delegate: RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.fillWidth: root.stretched
+                Layout.fillWidth: true
                 Layout.fillHeight: false
                 spacing: 5 * root.squeeze
                 Repeater {
                     model: Array(7).fill(modelData)
                     delegate: CalendarDayButton {
-                        Layout.fillWidth: root.stretched
+                        Layout.fillWidth: true
                         day: calendarLayout[modelData][index].day
                         isToday: calendarLayout[modelData][index].today
                         squeeze: root.squeeze
