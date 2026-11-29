@@ -20,6 +20,7 @@ ColumnLayout {
     property bool collapsible: true
     property string hint: ""
     property string hintIcon: "info"
+    property real squeeze: 1
     default property alias data: sectionContent.data
 
     readonly property string sectionId: root.title
@@ -86,7 +87,7 @@ ColumnLayout {
     }
 
     Layout.fillWidth: true
-    spacing: 6
+    spacing: 6 * root.squeeze
 
     Item {
         id: header
@@ -98,11 +99,11 @@ ColumnLayout {
             id: headerRow
             anchors.left: parent.left
             anchors.right: parent.right
-            spacing: 6
+            spacing: 6 * root.squeeze
 
             MaterialShapeWrappedMaterialSymbol {
                 text: root.icon
-                iconSize: Appearance.font.pixelSize.large + 1
+                iconSize: (Appearance.font.pixelSize.large + 1) * root.squeeze
                 wrappedShape: root.shape
                 color: bgColor
                 colSymbol: root.iconColor
@@ -110,7 +111,7 @@ ColumnLayout {
             }
             StyledText {
                 text: root.title
-                font.pixelSize: Appearance.font.pixelSize.larger
+                font.pixelSize: Appearance.font.pixelSize.larger * root.squeeze
                 font.weight: Font.Medium
                 color: Qt.tint(Appearance.colors.colOnSecondaryContainer, Qt.rgba(Appearance.colors.colPrimary.r, Appearance.colors.colPrimary.g, Appearance.colors.colPrimary.b, root.flashTint))
 
@@ -127,9 +128,9 @@ ColumnLayout {
             MaterialSymbol {
                 id: hintSymbol
                 visible: root.hint.length > 0
-                Layout.leftMargin: 2
+                Layout.leftMargin: 2 * root.squeeze
                 text: root.hintIcon
-                iconSize: Appearance.font.pixelSize.larger
+                iconSize: Appearance.font.pixelSize.larger * root.squeeze
                 color: Appearance.colors.colSubtext
                 opacity: hintArea.containsMouse ? 1 : 0.55
 
@@ -156,7 +157,7 @@ ColumnLayout {
             MaterialSymbol {
                 visible: root.collapsible
                 text: root.collapsed ? "expand_more" : ""
-                iconSize: Appearance.font.pixelSize.larger
+                iconSize: Appearance.font.pixelSize.larger * root.squeeze
                 color: Appearance.colors.colOnSecondaryContainer
                 opacity: 0.7
             }
@@ -193,7 +194,7 @@ ColumnLayout {
         ColumnLayout {
             id: sectionContent
             width: parent.width
-            spacing: 4
+            spacing: 4 * root.squeeze
         }
     }
 }

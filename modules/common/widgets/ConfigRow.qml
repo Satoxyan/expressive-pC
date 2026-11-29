@@ -2,7 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 
 RowLayout {
+    id: root
     property bool uniform: false
-    spacing: 4
+    property real squeeze: 1
+    spacing: 4 * root.squeeze
     uniformCellSizes: uniform
 }

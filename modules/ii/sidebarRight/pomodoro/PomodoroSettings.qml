@@ -49,8 +49,8 @@ StyledFlickable {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.leftMargin: 4
-            Layout.rightMargin: 12
+            Layout.leftMargin: 4 * root.squeeze
+            Layout.rightMargin: 12 * root.squeeze
             implicitHeight: 108 * root.squeeze
             radius: Appearance.rounding.normal
             color: Appearance.colors.colLayer2
@@ -126,14 +126,14 @@ StyledFlickable {
                     Item { Layout.fillWidth: true }
 
                     RowLayout {
-                        spacing: 3
+                        spacing: 3 * root.squeeze
 
                         Repeater {
                             model: Config.options.time.pomodoro.cyclesBeforeLongBreak
 
                             Rectangle {
-                                implicitWidth: 7
-                                implicitHeight: 7
+                                implicitWidth: 7 * root.squeeze
+                                implicitHeight: 7 * root.squeeze
                                 radius: Appearance.rounding.full
                                 color: Appearance.colors.colOnLayer2
                                 opacity: 0.45
@@ -145,14 +145,15 @@ StyledFlickable {
         }
 
         ContentSection {
+            squeeze: root.squeeze
             icon: "timer"
             title: Translation.tr("Pomodoro")
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 8
-                Layout.rightMargin: 8
-                spacing: 6
+                Layout.leftMargin: 8 * root.squeeze
+                Layout.rightMargin: 8 * root.squeeze
+                spacing: 6 * root.squeeze
                 uniformCellSizes: true
 
                 PresetButton {
@@ -217,13 +218,16 @@ StyledFlickable {
         }
 
         ContentSection {
+            squeeze: root.squeeze
             icon: "notifications"
             title: Translation.tr("Alerts")
 
             ConfigRow {
                 uniform: true
+                squeeze: root.squeeze
 
                 ConfigSwitch {
+                    squeeze: root.squeeze
                     buttonIcon: "notifications"
                     text: Translation.tr("Notifications")
                     checked: Config.options.time.pomodoro.notifications
@@ -231,6 +235,7 @@ StyledFlickable {
                 }
 
                 ConfigSwitch {
+                    squeeze: root.squeeze
                     buttonIcon: "notification_sound"
                     text: Translation.tr("Sound")
                     checked: Config.options.sounds.pomodoro
@@ -250,13 +255,13 @@ StyledFlickable {
 
                 contentItem: RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    spacing: 8
+                    anchors.leftMargin: 12 * root.squeeze
+                    anchors.rightMargin: 12 * root.squeeze
+                    spacing: 8 * root.squeeze
 
                     MaterialSymbol {
                         text: "play_circle"
-                        iconSize: Appearance.font.pixelSize.larger
+                        iconSize: Appearance.font.pixelSize.larger * root.squeeze
                         color: Appearance.colors.colOnLayer2
                     }
 
@@ -264,6 +269,7 @@ StyledFlickable {
                         Layout.fillWidth: true
                         text: Translation.tr("Test sound")
                         color: Appearance.colors.colOnLayer2
+                        font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
                     }
                 }
             }
@@ -271,7 +277,7 @@ StyledFlickable {
 
         Item {
             Layout.fillWidth: true
-            implicitHeight: 4
+            implicitHeight: 4 * root.squeeze
         }
     }
 
@@ -291,6 +297,7 @@ StyledFlickable {
             text: preset.label
             horizontalAlignment: Text.AlignHCenter
             font.family: Appearance.font.family.main
+            font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
             font.weight: Font.DemiBold
             color: Appearance.colors.colOnLayer2
         }
@@ -338,13 +345,13 @@ StyledFlickable {
         signal valueModified(int value)
 
         Layout.fillWidth: true
-        Layout.leftMargin: 8
-        Layout.rightMargin: 8
-        spacing: 10
+        Layout.leftMargin: 8 * root.squeeze
+        Layout.rightMargin: 8 * root.squeeze
+        spacing: 10 * root.squeeze
 
         MaterialSymbol {
             text: row.iconName
-            iconSize: Appearance.font.pixelSize.larger
+            iconSize: Appearance.font.pixelSize.larger * root.squeeze
             color: Appearance.colors.colOnSecondaryContainer
         }
 
@@ -352,19 +359,22 @@ StyledFlickable {
             Layout.fillWidth: true
             text: row.label
             color: Appearance.colors.colOnSecondaryContainer
+            font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
         }
 
         StyledSpinBox {
             id: spinBox
-            Layout.preferredWidth: 96
+            Layout.preferredWidth: 96 * root.squeeze
+            squeeze: root.squeeze
             stepSize: 1
             onValueModified: row.valueModified(value)
         }
 
         StyledText {
-            Layout.preferredWidth: 24
+            Layout.preferredWidth: 24 * root.squeeze
             text: row.suffix
             color: Appearance.colors.colSubtext
+            font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
         }
     }
 }

@@ -20,6 +20,7 @@ SpinBox {
     // Flat "Sides" style: value sits on the parent background, minus/plus
     // become translucent circles at both ends.
     property bool flat: false
+    property real squeeze: 1
     editable: true
 
     opacity: root.enabled ? 1 : 0.4
@@ -30,8 +31,8 @@ SpinBox {
     }
 
     contentItem: Item {
-        implicitHeight: root.baseHeight
-        implicitWidth: Math.max(labelText.implicitWidth, 40)
+        implicitHeight: root.baseHeight * root.squeeze
+        implicitWidth: Math.max(labelText.implicitWidth, 40 * root.squeeze)
 
         StyledTextInput {
             id: labelText
@@ -40,7 +41,7 @@ SpinBox {
             color: root.colFg
             font.family: Appearance.font.family.numbers
             font.variableAxes: Appearance.font.variableAxes.numbers
-            font.pixelSize: Appearance.font.pixelSize.small
+            font.pixelSize: Appearance.font.pixelSize.small * root.squeeze
             validator: root.validator
             // textEdited, not textChanged: the latter also fires when a
             // caller's value binding updates `text`, and assigning `value`
@@ -54,8 +55,8 @@ SpinBox {
             verticalCenter: parent.verticalCenter
             left: parent.left
         }
-        implicitHeight: root.baseHeight
-        implicitWidth: root.baseHeight
+        implicitHeight: root.baseHeight * root.squeeze
+        implicitWidth: root.baseHeight * root.squeeze
         topLeftRadius: root.flat ? height / 2 : root.radius
         bottomLeftRadius: root.flat ? height / 2 : root.radius
         topRightRadius: root.flat ? height / 2 : root.innerButtonRadius
@@ -73,7 +74,7 @@ SpinBox {
         MaterialSymbol {
             anchors.centerIn: parent
             text: "remove"
-            iconSize: 20
+            iconSize: 20 * root.squeeze
             color: root.colFg
         }
     }
@@ -83,8 +84,8 @@ SpinBox {
             verticalCenter: parent.verticalCenter
             right: parent.right
         }
-        implicitHeight: root.baseHeight
-        implicitWidth: root.baseHeight
+        implicitHeight: root.baseHeight * root.squeeze
+        implicitWidth: root.baseHeight * root.squeeze
         topRightRadius: root.flat ? height / 2 : root.radius
         bottomRightRadius: root.flat ? height / 2 : root.radius
         topLeftRadius: root.flat ? height / 2 : root.innerButtonRadius
@@ -102,7 +103,7 @@ SpinBox {
         MaterialSymbol {
             anchors.centerIn: parent
             text: "add"
-            iconSize: 20
+            iconSize: 20 * root.squeeze
             color: root.colFg
         }
     }
