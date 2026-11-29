@@ -19,6 +19,9 @@ Item {
     // Section yang mengalah lebih dulu saat isi kolom kepenuhan.
     property string shrinkKey: ""
     property real shrinkMinHeight: 0
+    // Kalau shrinkKey sudah mentok di batas minimumnya, section ini yang
+    // menyusut (tingginya dipotong) supaya sisa isi tidak meluber keluar.
+    property string overflowKey: ""
 
     signal reordered(var newOrder)
     property var componentForKey: function(key) { return null }
@@ -62,21 +65,33 @@ Item {
         return root.workingOrder.filter(key => root.isShown(key))
     }
 
+    function columnTotal(keys, overrides) {
+        let total = 0
+        for (let i = 0; i < keys.length; i++) {
+            const k = keys[i]
+            total += overrides[k] ?? (k === root.fillKey ? root.fillMinHeight : root.naturalHeight(k))
+        }
+        return total + Math.max(0, keys.length - 1) * root.itemSpacing
+    }
+
+    function shrinkToFit(key, floor, overrides) {
+        const overflow = Math.max(0, root.columnTotal(root.shownKeys(), overrides) - root.height)
+        const natural = root.naturalHeight(key)
+        return Math.min(natural, Math.max(floor, natural - overflow))
+    }
+
     function effectiveHeight(key) {
         if (!root.isShown(key)) return 0
         const keys = root.shownKeys()
-        if (key === root.shrinkKey) {
-            // Ukur dulu dengan fill section di tinggi minimumnya, lalu potong
-            // section ini sebesar kelebihan kolom. Tidak pernah membesar.
-            let total = 0
-            for (let i = 0; i < keys.length; i++) {
-                const k = keys[i]
-                total += k === root.fillKey ? root.fillMinHeight : root.naturalHeight(k)
-            }
-            total += Math.max(0, keys.length - 1) * root.itemSpacing
-            const overflow = Math.max(0, total - root.height)
-            const natural = root.naturalHeight(key)
-            return Math.min(natural, Math.max(root.shrinkMinHeight, natural - overflow))
+        if (key === root.shrinkKey)
+            return root.shrinkToFit(key, root.shrinkMinHeight, {})
+        if (key === root.overflowKey && key !== root.shrinkKey && key !== root.fillKey) {
+            // Section pertama sudah mentok di batas minimumnya; section kedua
+            // ini yang menyusut supaya tidak ada yang meluber keluar kolom.
+            const first = root.shrinkKey !== ""
+                ? root.shrinkToFit(root.shrinkKey, root.shrinkMinHeight, {})
+                : null
+            return root.shrinkToFit(key, 0, first === null ? {} : { [root.shrinkKey]: first })
         }
         if (key !== root.fillKey) return root.naturalHeight(key)
         let others = 0
