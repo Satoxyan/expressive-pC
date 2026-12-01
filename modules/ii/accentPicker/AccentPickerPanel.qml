@@ -1,6 +1,7 @@
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Controls
@@ -47,18 +48,54 @@ Scope {
             Rectangle {
                 id: stripWrapper
                 anchors.centerIn: parent
-                implicitWidth: accentStrip.implicitWidth + 16
-                implicitHeight: accentStrip.implicitHeight + 16
+                implicitWidth: contentRow.implicitWidth + 16
+                implicitHeight: contentRow.implicitHeight + 16
                 radius: height / 2
-                color: Appearance.colors.colLayer0
+                // Kontainer yang sama dengan panel sidebar: colUiBackground,
+                // border tipis, dan blur layer `quickshell:.*` yang sudah aktif.
+                color: Appearance.colors.colUiBackground
+                border.width: 1
+                border.color: ColorUtils.transparentize(Appearance.colors.colLayer0Border, 0.8)
+
+                WindowGlass {
+                    anchors.fill: parent
+                    glassEnabled: (parent?.color.a ?? 0) > 0
+                    cardRadius: parent?.radius ?? 0
+                    tint: parent?.color ?? "transparent"
+                }
 
                 StyledRectangularShadow {
                     target: stripWrapper
                 }
 
-                AccentStrip {
-                    id: accentStrip
+                Row {
+                    id: contentRow
                     anchors.centerIn: parent
+                    spacing: 10
+
+                    // Karakter yang sudah dipilih sebelum pindah huruf. Belum bisa
+                    // diketik selama Alt masih ditahan (submap menangkap semua
+                    // huruf), jadi tampilkan di sini sampai Alt dilepas.
+                    StyledText {
+                        visible: AccentPicker.pending !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: AccentPicker.pending
+                        font.pixelSize: Appearance.font.pixelSize.larger
+                        color: Appearance.colors.colOnLayer0
+                    }
+
+                    Rectangle {
+                        visible: AccentPicker.pending !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 1
+                        height: 20
+                        color: Appearance.colors.colOnLayer0
+                        opacity: 0.35
+                    }
+
+                    AccentStrip {
+                        id: accentStrip
+                    }
                 }
             }
         }
