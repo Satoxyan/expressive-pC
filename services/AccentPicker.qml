@@ -31,7 +31,7 @@ Singleton {
         baseKey = key
         shift = shiftFlag
         candidates = Model.charsFor(list, shiftFlag)
-        index = -1
+        index = Model.firstIndex(candidates.length)
         active = true
     }
 

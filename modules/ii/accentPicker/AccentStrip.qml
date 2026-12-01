@@ -5,7 +5,7 @@ import QtQuick
 import QtQuick.Controls
 
 // Pita karakter yang bisa digeser. Lebar tetap supaya daftar panjang (`a` = 65)
-// tidak melebarkan jendela; pilihan aktif selalu digeser ke tengah.
+// tidak melebarkan jendela; pilihan aktif hanya digeser kalau keluar dari pita.
 Item {
     id: root
 
@@ -29,17 +29,23 @@ Item {
         highlightFollowsCurrentItem: false
         onCurrentIndexChanged: {
             if (currentIndex >= 0)
-                positionViewAtIndex(currentIndex, ListView.Center)
+                positionViewAtIndex(currentIndex, ListView.Contain)
         }
 
-        delegate: Rectangle {
+        delegate: Item {
             required property int index
             required property string modelData
 
             width: root.cellWidth
             height: root.cellHeight
-            radius: Appearance.rounding.verysmall
-            color: index === AccentPicker.index ? Appearance.colors.colPrimaryContainer : "transparent"
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: root.cellWidth
+                height: root.cellWidth
+                radius: width / 2
+                color: index === AccentPicker.index ? Appearance.colors.colPrimaryContainer : "transparent"
+            }
 
             StyledText {
                 anchors.centerIn: parent
