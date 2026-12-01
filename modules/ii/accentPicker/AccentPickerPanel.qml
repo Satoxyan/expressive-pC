@@ -51,9 +51,11 @@ Scope {
                 implicitWidth: contentRow.implicitWidth + 16
                 implicitHeight: contentRow.implicitHeight + 16
                 radius: height / 2
-                // Kontainer yang sama dengan panel sidebar: colUiBackground,
-                // border tipis, dan blur layer `quickshell:.*` yang sudah aktif.
-                color: Appearance.colors.colUiBackground
+                // Warna permukaan bar: pill bar memakai colUiBackground yang
+                // tembus pandang, jadi yang terlihat adalah wallpaper di
+                // belakangnya. Picker berada di atas window, bukan wallpaper,
+                // jadi pakai warna solid yang sama dengan hasil tampil bar itu.
+                color: Appearance.m3colors.m3surfaceContainer
                 border.width: 1
                 border.color: ColorUtils.transparentize(Appearance.colors.colLayer0Border, 0.8)
 
@@ -62,10 +64,6 @@ Scope {
                     glassEnabled: (parent?.color.a ?? 0) > 0
                     cardRadius: parent?.radius ?? 0
                     tint: parent?.color ?? "transparent"
-                }
-
-                StyledRectangularShadow {
-                    target: stripWrapper
                 }
 
                 Row {
