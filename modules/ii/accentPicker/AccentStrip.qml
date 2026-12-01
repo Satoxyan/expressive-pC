@@ -14,8 +14,6 @@ Item {
     readonly property int cellSpacing: 4
     readonly property int visibleCells: 16
 
-    // M3 Expressive, fast spatial (tokens.md): cubic-bezier 0.42, 1.67, 0.21, 0.90.
-    readonly property var expressiveFast: [0, 0, 0.42, 1.67, 0.21, 0.9, 1, 1]
 
     implicitWidth: visibleCells * cellWidth + (visibleCells - 1) * cellSpacing
     implicitHeight: cellHeight
@@ -71,9 +69,9 @@ Item {
 
             Behavior on x {
                 NumberAnimation {
-                    duration: 170
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: root.expressiveFast
+                    duration: 200
+                    easing.type: Easing.OutBack
+                    easing.overshoot: 1.4
                 }
             }
 
@@ -89,9 +87,9 @@ Item {
                 target: highlight
                 property: "morph"
                 to: 1
-                duration: 220
-                easing.type: Easing.Bezier
-                easing.bezierCurve: root.expressiveFast
+                duration: 260
+                easing.type: Easing.OutBack
+                easing.overshoot: 1.1
             }
 
             onPaint: {
@@ -130,6 +128,12 @@ Item {
                 text: AccentPicker.displayText(modelData)
                 font.pixelSize: Appearance.font.pixelSize.larger
                 color: index === AccentPicker.index ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 180
+                    }
+                }
             }
         }
     }
