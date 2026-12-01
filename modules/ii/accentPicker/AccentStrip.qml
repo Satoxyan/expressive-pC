@@ -14,7 +14,7 @@ Item {
     readonly property int cellSpacing: 4
     readonly property int visibleCells: 16
 
-    // M3 Expressive, fast spatial (tokens.md): cubic-bezier 0.42, 1.67, 0.21, 0.90 / 350ms.
+    // M3 Expressive, fast spatial (tokens.md): cubic-bezier 0.42, 1.67, 0.21, 0.90.
     readonly property var expressiveFast: [0, 0, 0.42, 1.67, 0.21, 0.9, 1, 1]
 
     implicitWidth: visibleCells * cellWidth + (visibleCells - 1) * cellSpacing
@@ -36,8 +36,8 @@ Item {
         }
 
         // Satu sorotan untuk semua sel. Geser posisinya halus, dan tiap pilihan
-        // berpindah bentuknya morph ke Material shape (cookie 4 sisi) lalu balik
-        // jadi lingkaran.
+        // berpindah bentuknya morph ke Material shape berikutnya lalu menetap
+        // di bentuk itu (bukan balik ke lingkaran).
         Canvas {
             id: highlight
             z: -1
@@ -46,12 +46,32 @@ Item {
             y: (root.cellHeight - height) / 2
             x: Math.max(0, AccentPicker.index) * (root.cellWidth + root.cellSpacing)
 
-            property real morph: 0
+            // 0 = lingkaran, 1 = cookie 4 sisi, 2 = clover 4 daun, 3 = cookie 6 sisi.
+            property int fromShape: 0
+            property int toShape: 0
+            property real morph: 1
+
+            function shapeRadius(shape, angle) {
+                switch (shape) {
+                case 1: return 1 - 0.13 * Math.cos(4 * angle)
+                case 2: return 1 - 0.24 * Math.cos(4 * angle)
+                case 3: return 1 - 0.10 * Math.cos(6 * angle)
+                default: return 1
+                }
+            }
+
+            function morphToNext() {
+                fromShape = morph >= 1 ? toShape : fromShape
+                toShape = fromShape === 0 ? 1 : fromShape % 3 + 1
+                morph = 0
+                morphAnimation.restart()
+            }
+
             onMorphChanged: requestPaint()
 
             Behavior on x {
                 NumberAnimation {
-                    duration: 350
+                    duration: 170
                     easing.type: Easing.Bezier
                     easing.bezierCurve: root.expressiveFast
                 }
@@ -60,28 +80,18 @@ Item {
             Connections {
                 target: AccentPicker
                 function onIndexChanged() {
-                    pulse.restart()
+                    highlight.morphToNext()
                 }
             }
 
-            SequentialAnimation {
-                id: pulse
-                NumberAnimation {
-                    target: highlight
-                    property: "morph"
-                    to: 1
-                    duration: 175
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: root.expressiveFast
-                }
-                NumberAnimation {
-                    target: highlight
-                    property: "morph"
-                    to: 0
-                    duration: 175
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: root.expressiveFast
-                }
+            NumberAnimation {
+                id: morphAnimation
+                target: highlight
+                property: "morph"
+                to: 1
+                duration: 220
+                easing.type: Easing.Bezier
+                easing.bezierCurve: root.expressiveFast
             }
 
             onPaint: {
@@ -93,8 +103,8 @@ Item {
                 ctx.beginPath()
                 for (let i = 0; i <= points; i++) {
                     const angle = i / points * Math.PI * 2
-                    // morph 0 = lingkaran, 1 = cookie 4 sisi (radius mengecil di 0/90/180/270).
-                    const radius = base * (1 - morph * 0.14 * Math.cos(4 * angle))
+                    const radius = base * (shapeRadius(fromShape, angle) * (1 - morph)
+                        + shapeRadius(toShape, angle) * morph)
                     const px = center + radius * Math.cos(angle)
                     const py = center + radius * Math.sin(angle)
                     if (i === 0)
