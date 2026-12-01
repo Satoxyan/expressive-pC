@@ -5,12 +5,15 @@ import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Controls
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 
 // Overlay Quick Accent: pita karakter di bawah bar, dikendalikan lewat IPC.
 Scope {
     id: root
+
+    readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
 
     Loader {
         id: pickerLoader
@@ -19,6 +22,7 @@ Scope {
         sourceComponent: PanelWindow {
             id: pickerWindow
             color: "transparent"
+            screen: root.focusedScreen
 
             WlrLayershell.namespace: "quickshell:accentPicker"
             WlrLayershell.layer: WlrLayer.Overlay
