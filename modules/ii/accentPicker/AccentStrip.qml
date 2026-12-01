@@ -14,6 +14,9 @@ Item {
     readonly property int cellSpacing: 4
     readonly property int visibleCells: 16
 
+    // M3 Expressive, fast spatial (tokens.md): cubic-bezier 0.42, 1.67, 0.21, 0.90 / 350ms.
+    readonly property var expressiveFast: [0, 0, 0.42, 1.67, 0.21, 0.9, 1, 1]
+
     implicitWidth: visibleCells * cellWidth + (visibleCells - 1) * cellSpacing
     implicitHeight: cellHeight
     clip: true
@@ -32,21 +35,76 @@ Item {
                 positionViewAtIndex(currentIndex, ListView.Contain)
         }
 
-        // Satu sorotan untuk semua sel, digeser halus saat pilihan berpindah.
-        Rectangle {
+        // Satu sorotan untuk semua sel. Geser posisinya halus, dan tiap pilihan
+        // berpindah bentuknya morph ke Material shape (cookie 4 sisi) lalu balik
+        // jadi lingkaran.
+        Canvas {
+            id: highlight
             z: -1
-            y: (root.cellHeight - height) / 2
             width: root.cellWidth
             height: root.cellWidth
-            radius: width / 2
-            color: Appearance.colors.colPrimary
+            y: (root.cellHeight - height) / 2
             x: Math.max(0, AccentPicker.index) * (root.cellWidth + root.cellSpacing)
+
+            property real morph: 0
+            onMorphChanged: requestPaint()
 
             Behavior on x {
                 NumberAnimation {
-                    duration: 140
-                    easing.type: Easing.OutCubic
+                    duration: 350
+                    easing.type: Easing.Bezier
+                    easing.bezierCurve: root.expressiveFast
                 }
+            }
+
+            Connections {
+                target: AccentPicker
+                function onIndexChanged() {
+                    pulse.restart()
+                }
+            }
+
+            SequentialAnimation {
+                id: pulse
+                NumberAnimation {
+                    target: highlight
+                    property: "morph"
+                    to: 1
+                    duration: 175
+                    easing.type: Easing.Bezier
+                    easing.bezierCurve: root.expressiveFast
+                }
+                NumberAnimation {
+                    target: highlight
+                    property: "morph"
+                    to: 0
+                    duration: 175
+                    easing.type: Easing.Bezier
+                    easing.bezierCurve: root.expressiveFast
+                }
+            }
+
+            onPaint: {
+                const ctx = getContext("2d")
+                ctx.reset()
+                const center = width / 2
+                const base = width / 2
+                const points = 96
+                ctx.beginPath()
+                for (let i = 0; i <= points; i++) {
+                    const angle = i / points * Math.PI * 2
+                    // morph 0 = lingkaran, 1 = cookie 4 sisi (radius mengecil di 0/90/180/270).
+                    const radius = base * (1 - morph * 0.14 * Math.cos(4 * angle))
+                    const px = center + radius * Math.cos(angle)
+                    const py = center + radius * Math.sin(angle)
+                    if (i === 0)
+                        ctx.moveTo(px, py)
+                    else
+                        ctx.lineTo(px, py)
+                }
+                ctx.closePath()
+                ctx.fillStyle = Appearance.colors.colPrimary.toString()
+                ctx.fill()
             }
         }
 
