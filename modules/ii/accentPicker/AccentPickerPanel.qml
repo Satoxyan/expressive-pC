@@ -49,7 +49,7 @@ Scope {
                 anchors.centerIn: parent
                 implicitWidth: accentStrip.implicitWidth + 16
                 implicitHeight: accentStrip.implicitHeight + 16
-                radius: Appearance.rounding.normal
+                radius: height / 2
                 color: Appearance.colors.colLayer0
 
                 StyledRectangularShadow {
