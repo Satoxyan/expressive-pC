@@ -43,7 +43,7 @@ Item {
 
             StyledText {
                 anchors.centerIn: parent
-                text: modelData
+                text: AccentPicker.displayText(modelData)
                 font.pixelSize: Appearance.font.pixelSize.larger
                 color: index === AccentPicker.index ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colOnLayer0
             }

@@ -27,6 +27,13 @@ TestCase {
         compare(Model.move(-1, 1, 0), -1)
     }
 
+    function test_displayCombiningMark() {
+        compare(Model.display("\u0304"), "\u25cc\u0304")
+        compare(Model.display("\u05b0"), "\u25cc\u05b0")
+        compare(Model.display("ɑ\u0304"), "ɑ\u0304")
+        compare(Model.display("₀"), "₀")
+    }
+
     function test_result() {
         compare(Model.textFor(["à", "á"], 1, "a", false), "á")
         compare(Model.textFor(["à", "á"], -1, "a", false), "a")

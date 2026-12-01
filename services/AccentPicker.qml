@@ -18,6 +18,10 @@ Singleton {
 
     readonly property string selected: Model.textFor(candidates, index, baseKey, shift)
 
+    function displayText(value) {
+        return Model.display(value)
+    }
+
     function begin(key, shiftFlag) {
         const list = Chars.characters[key] ?? []
         if (list.length === 0) {
