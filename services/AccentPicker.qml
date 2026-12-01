@@ -15,6 +15,9 @@ Singleton {
     property bool shift: false
     property var candidates: []
     property int index: -1
+    // Karakter yang sudah "dipilih" saat pindah ke huruf lain; ikut diketik
+    // saat Alt dilepas (wtype tidak bisa mengetik selama Alt masih ditahan).
+    property string pending: ""
 
     readonly property string selected: Model.textFor(candidates, index, baseKey, shift)
 
@@ -23,6 +26,10 @@ Singleton {
     }
 
     function begin(key, shiftFlag) {
+        // Huruf lain ditekan saat pemilih masih terbuka: simpan karakter yang
+        // sedang disorot supaya tidak hilang, lalu buka daftar untuk huruf baru.
+        if (active)
+            pending += selected
         const list = Chars.characters[key] ?? []
         if (list.length === 0) {
             cancel()
@@ -46,12 +53,14 @@ Singleton {
     }
 
     function commit() {
-        if (active && baseKey !== "")
-            Quickshell.execDetached(["wtype", "--", selected])
+        const text = pending + (active && baseKey !== "" ? selected : "")
+        if (text !== "")
+            Quickshell.execDetached(["wtype", "--", text])
         cancel()
     }
 
     function cancel() {
+        pending = ""
         active = false
         baseKey = ""
         shift = false
