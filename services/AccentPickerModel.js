@@ -1,7 +1,7 @@
 // Aturan pemilihan Quick Accent, dipisah dari UI supaya bisa dites.
 //
-// PowerToys membuka daftar tanpa seleksi; panah pertama baru memilih yang
-// tengah, lalu bergerak satu per satu sampai ujung (tidak memutar).
+// PowerToys membuka daftar tanpa seleksi; panah pertama baru memilih karakter
+// pertama, lalu bergerak satu per satu sampai ujung (tidak memutar).
 
 function charsFor(list, shift) {
     const source = list || []
@@ -16,18 +16,17 @@ function charsFor(list, shift) {
     return out
 }
 
-function firstIndex(length, delta) {
+function firstIndex(length) {
     if (length <= 0)
         return -1
-    const middle = delta < 0 ? Math.floor(length / 2) - 1 : Math.floor(length / 2)
-    return Math.min(length - 1, Math.max(0, middle))
+    return 0
 }
 
 function move(index, delta, length) {
     if (length <= 0)
         return -1
     if (index < 0)
-        return firstIndex(length, delta)
+        return firstIndex(length)
     return Math.min(length - 1, Math.max(0, index + delta))
 }
 

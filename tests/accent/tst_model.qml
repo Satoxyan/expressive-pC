@@ -10,17 +10,15 @@ TestCase {
         compare(Model.charsFor(["à", "á"], false), ["à", "á"])
     }
 
-    function test_firstArrowPicksMiddle() {
-        compare(Model.firstIndex(65, -1), 31)
-        compare(Model.firstIndex(65, 1), 32)
-        compare(Model.firstIndex(4, 1), 2)
-        compare(Model.firstIndex(1, -1), 0)
-        compare(Model.firstIndex(0, 1), -1)
+    function test_firstArrowPicksFirst() {
+        compare(Model.firstIndex(65), 0)
+        compare(Model.firstIndex(4), 0)
+        compare(Model.firstIndex(0), -1)
     }
 
     function test_moveClampsAndStartsFromMiddle() {
-        compare(Model.move(-1, -1, 65), 31)
-        compare(Model.move(-1, 1, 65), 32)
+        compare(Model.move(-1, -1, 65), 0)
+        compare(Model.move(-1, 1, 65), 0)
         compare(Model.move(0, -1, 65), 0)
         compare(Model.move(64, 1, 65), 64)
         compare(Model.move(31, 1, 65), 32)
