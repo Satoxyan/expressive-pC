@@ -157,12 +157,6 @@ Scope {
                     implicitWidth: contentColumnLayout.implicitWidth
                     clip: true
 
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onEntered: GlobalStates.osdVolumeOpen = false
-                    }
-
                     Column {
                         id: contentColumnLayout
                         anchors {

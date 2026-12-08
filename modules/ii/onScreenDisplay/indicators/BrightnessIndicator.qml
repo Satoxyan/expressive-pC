@@ -16,4 +16,5 @@ OsdValueIndicator {
     scaleIcon: true
     name: Translation.tr("Brightness")
     value: root.brightnessMonitor?.brightness ?? 0.5
+    onValueEdited: (newValue) => root.brightnessMonitor?.setBrightness(newValue)
 }

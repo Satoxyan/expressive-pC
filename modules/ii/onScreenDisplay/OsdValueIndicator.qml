@@ -15,6 +15,18 @@ Item {
     property alias to: valueProgressBar.to
     // Benar selama slider dipegang/digeser, supaya OSD tidak menutup sendiri.
     readonly property bool interacting: valueProgressBar.pressed
+    // Dikirim tiap gerakan slider; pemilik indikator yang menulis ke layanan.
+    signal valueEdited(real value)
+
+    // Selama tidak dipegang, slider mengikuti nilai asli. Saat digeser,
+    // binding dilepas supaya gerakan slider tidak dilawan balik oleh nilai itu.
+    Binding {
+        target: valueProgressBar
+        property: "value"
+        value: root.value
+        when: !valueProgressBar.pressed
+        restoreMode: Binding.RestoreNone
+    }
 
     implicitWidth: Appearance.sizes.osdWidth + 4 * Appearance.sizes.elevationMargin + 80
     implicitHeight: valueIndicator.implicitHeight + 2 * Appearance.sizes.elevationMargin
@@ -75,7 +87,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 configuration: StyledSlider.Configuration.M
                 stopIndicatorValues: []
-                value: root.value
+                onMoved: root.valueEdited(value)
             }
 
             Rectangle {

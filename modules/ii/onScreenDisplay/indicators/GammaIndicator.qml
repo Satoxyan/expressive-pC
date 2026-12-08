@@ -10,4 +10,5 @@ OsdValueIndicator {
     name: Translation.tr("Gamma")
     from: Hyprsunset.gammaLowerLimit / 100
     value: Hyprsunset.gamma / 100 ?? 0.5
+    onValueEdited: (newValue) => Hyprsunset.setGamma(Math.round(newValue * 100))
 }
