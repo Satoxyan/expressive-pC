@@ -32,9 +32,12 @@ Scope {
         },
     ]
 
+    property bool osdInteracting: false
+
     function triggerOsd() {
         GlobalStates.osdVolumeOpen = true;
-        osdTimeout.restart();
+        if (!root.osdInteracting)
+            osdTimeout.restart();
     }
 
     Timer {
@@ -43,6 +46,7 @@ Scope {
         repeat: false
         running: false
         onTriggered: {
+            root.osdInteracting = false;
             GlobalStates.osdVolumeOpen = false;
             root.protectionMessage = "";
         }
@@ -96,6 +100,7 @@ Scope {
     Loader {
         id: osdLoader
         active: GlobalStates.osdVolumeOpen
+        onActiveChanged: if (!active) root.osdInteracting = false
 
         sourceComponent: PanelWindow {
             id: osdRoot
@@ -105,6 +110,18 @@ Scope {
                 target: root
                 function onFocusedScreenChanged() {
                     osdRoot.screen = root.focusedScreen;
+                }
+            }
+
+            // Selama slider dipegang, tahan OSD; lepas → hitung ulang dari awal.
+            Connections {
+                target: osdIndicatorLoader.item
+                function onInteractingChanged() {
+                    root.osdInteracting = osdIndicatorLoader.item?.interacting ?? false;
+                    if (root.osdInteracting)
+                        osdTimeout.stop();
+                    else
+                        osdTimeout.restart();
                 }
             }
 

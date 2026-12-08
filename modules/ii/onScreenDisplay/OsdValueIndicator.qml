@@ -13,6 +13,8 @@ Item {
     property bool scaleIcon: false
     property alias from: valueProgressBar.from
     property alias to: valueProgressBar.to
+    // Benar selama slider dipegang/digeser, supaya OSD tidak menutup sendiri.
+    readonly property bool interacting: valueProgressBar.pressed
 
     implicitWidth: Appearance.sizes.osdWidth + 4 * Appearance.sizes.elevationMargin + 80
     implicitHeight: valueIndicator.implicitHeight + 2 * Appearance.sizes.elevationMargin
