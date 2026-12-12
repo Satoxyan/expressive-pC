@@ -2039,8 +2039,16 @@ PROVIDERS = {
 
 def _provider_names(arg):
     if not arg or not arg.strip():
-        return DEFAULT_PROVIDERS.split(",")
-    return [p.strip() for p in arg.split(",") if p.strip()]
+        names = DEFAULT_PROVIDERS.split(",")
+    else:
+        names = [p.strip() for p in arg.split(",") if p.strip()]
+    # A manual choice is passed both as its own name and inside the chain;
+    # running it twice would only send the same request twice.
+    seen = []
+    for name in names:
+        if name and name not in seen:
+            seen.append(name)
+    return seen
 
 
 def _run_timed(fn, title, artist, duration, budget=PROVIDER_TIMEOUT):
@@ -2072,6 +2080,96 @@ def _run_timed(fn, title, artist, duration, budget=PROVIDER_TIMEOUT):
         # from "provider never answered in time".
         return None
     return result.get("lines") or []
+
+
+# What the widget can draw, best first. A duet marks the second voice with
+# align "end"; a word-by-word source carries a word timing per line.
+RANK_DUET_WORD = 3
+RANK_WORD = 2
+RANK_LINE = 1
+
+
+def _result_rank(lines):
+    """How much of the lyric this provider can animate; 0 when it has none."""
+    if not lines:
+        return 0
+    word = any(line.get("words") for line in lines)
+    duet = any((line.get("align") or "start") == "end" for line in lines)
+    if word and duet:
+        return RANK_DUET_WORD
+    if word:
+        return RANK_WORD
+    return RANK_LINE
+
+
+def _lookup_best(title, artist, duration, names, pinned=None):
+    """Ask every provider at once and keep the best lyric they answer with.
+
+    The chain used to be walked one provider at a time and the first non-empty
+    answer won, so a line-by-line provider listed early (musixmatch) beat a
+    word-by-word one further down (unison) simply by being asked first. Here
+    all providers run in parallel and the result is chosen by what the widget
+    can draw — duet word-by-word, then word-by-word, then line-by-line — with
+    the chain order only breaking ties. A manually picked provider still wins
+    whenever it answers, because that choice is the user's.
+
+    Returns (provider, lines, unanswered): `unanswered` is True only when
+    nothing usable came back and at least one provider never replied, which
+    tells the caller to try this track again later.
+    """
+    order = []
+    for name in names:
+        if name and name in PROVIDERS and name not in order:
+            order.append(name)
+    if pinned and pinned in PROVIDERS and pinned not in order:
+        order.insert(0, pinned)
+
+    results = {}
+    pending = set(order)
+    failed = set()
+    cond = threading.Condition()
+
+    def worker(name):
+        try:
+            lines = _run_timed(PROVIDERS[name], title, artist, duration)
+        except Exception:
+            lines = []
+        with cond:
+            results[name] = lines
+            if lines is None:
+                failed.add(name)
+            pending.discard(name)
+            cond.notify_all()
+
+    for name in order:
+        threading.Thread(target=worker, args=(name,), daemon=True).start()
+
+    deadline = time.time() + PROVIDER_TIMEOUT + 4
+    while True:
+        with cond:
+            if pinned and results.get(pinned):
+                return pinned, results[pinned], False
+            best = None
+            best_rank = 0
+            for name in order:
+                rank = _result_rank(results.get(name))
+                if rank > best_rank:
+                    best, best_rank = name, rank
+            # Nothing can beat a duet word-by-word answer, so stop waiting —
+            # unless a manually picked provider is still being asked, because
+            # that choice outranks the ranking.
+            if best_rank >= RANK_DUET_WORD and pinned not in pending:
+                return best, results[best], False
+            if not pending:
+                if best is None:
+                    return None, None, bool(failed)
+                return best, results[best], False
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                if best is None:
+                    return None, None, True
+                return best, results[best], False
+            cond.wait(remaining)
 
 
 # ---------------------------------------------------------------------------
@@ -2389,28 +2487,27 @@ def main():
         probe_all(title, artist, duration, providers)
         return
 
-    # A provider that never answered says nothing about the track, so when the
-    # whole chain was like that the caller should try the same track again.
-    unanswered = False
-    for name in _provider_names(providers):
-        fn = PROVIDERS.get(name)
-        if not fn:
-            continue
-        lines = _run_timed(fn, title, artist, duration)
-        if lines is None:
-            unanswered = True
-            continue
-        if lines:
-            lines = _fold_echo_lines(lines)
-            _borrow_readings(lines, name, title, artist, duration)
-            payload = {
-                "ok": True,
-                "provider": name,
-                "lines": [_payload_line(line) for line in lines],
-            }
-            print(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), flush=True)
-            return
+    pinned = None
+    if "--preferred" in sys.argv:
+        idx = sys.argv.index("--preferred")
+        if idx + 1 < len(sys.argv):
+            pinned = sys.argv[idx + 1].strip() or None
 
+    name, lines, unanswered = _lookup_best(
+        title, artist, duration, _provider_names(providers), pinned)
+    if lines:
+        lines = _fold_echo_lines(lines)
+        _borrow_readings(lines, name, title, artist, duration)
+        payload = {
+            "ok": True,
+            "provider": name,
+            "lines": [_payload_line(line) for line in lines],
+        }
+        print(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), flush=True)
+        return
+
+    # A provider that never answered says nothing about the track, so when
+    # nothing came back and someone was still silent, retry this track later.
     print("error" if unanswered else "not_found", flush=True)
 
 

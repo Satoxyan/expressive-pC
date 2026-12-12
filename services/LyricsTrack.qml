@@ -554,14 +554,18 @@ Item {
             root.providerInfoKey = infoKey
             root.providerInfo = ({})
         }
-        lyricsProc.command = [
+        const cmd = [
             "python3",
             `${Directories.scriptPath}/lyrics/lyrics.py`,
             title, artist, String(Math.floor(duration)),
-            "--providers", root.preferredProvider.length > 0
-                ? `${root.preferredProvider},${Config.options.lyrics.providers}`
-                : Config.options.lyrics.providers
+            "--providers", Config.options.lyrics.providers
         ]
+        // Provider pilihan manual menang kalau ia menjawab; tanpa itu rantai
+        // diurutkan sendiri oleh skrip: duet word-by-word > word-by-word >
+        // line-by-line, bukan lagi "yang menjawab pertama".
+        if (root.preferredProvider.length > 0)
+            cmd.push("--preferred", root.preferredProvider)
+        lyricsProc.command = cmd
         lyricsProc.running = true
     }
 
