@@ -21,6 +21,7 @@ Singleton {
 
     // Track which widgets have completed their placement scan (not persisted)
     property var _placementScanDone: ({})
+    property string _placementScanWallpaper: ""
 
     function _customImagesPath() {
         return FileUtils.trimFileProtocol(Directories.config) + "/custom-images.json"

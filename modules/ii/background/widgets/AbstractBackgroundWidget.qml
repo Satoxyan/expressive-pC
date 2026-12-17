@@ -66,11 +66,14 @@ AbstractWidget {
 
     property bool needsColText: false
     property int placementPriority: 0 // Higher = runs first (clock=2, weather=1)
+    // ponytail: priority order is hardcoded to the only two widgets that
+    // declare one; revisit if a third widget needs ordering.
     function _higherPriorityScanDone() {
         if (root.placementPriority <= 0) return true;
         var done = Config._placementScanDone;
-        if (root.placementPriority < 2 && !done["clock"]) return false;
-        if (root.placementPriority < 1 && !done["weather"]) return false;
+        var widgets = Config.options.background.widgets;
+        if (root.placementPriority < 2 && widgets?.clock?.enable && !done["clock"]) return false;
+        if (root.placementPriority < 1 && widgets?.weather?.enable && !done["weather"]) return false;
         return true;
     }
     // Text widgets (e.g. digital lock clock with cookie desktop clock) flip this
@@ -131,7 +134,13 @@ AbstractWidget {
     property string wallpaperPath: wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
     
     onWallpaperPathChanged: {
-        Config._placementScanDone = {};
+        // Reset once per wallpaper, not once per widget: every widget used to
+        // wipe the markers, so the last one erased the ones already set and
+        // stalled the priority wait.
+        if (Config._placementScanWallpaper !== root.wallpaperPath) {
+            Config._placementScanWallpaper = root.wallpaperPath;
+            Config._placementScanDone = {};
+        }
         refreshPlacementIfNeeded();
     }
     onPlacementStrategyChanged: refreshPlacementIfNeeded()
@@ -183,7 +192,16 @@ AbstractWidget {
     }
     function refreshPlacementIfNeeded() {
         if (!Config.ready) return;
-        if (root.placementStrategy === "free" && !root.needsColText) return;
+        if (root.placementStrategy === "free" && !root.needsColText) {
+            // Nothing to scan, but lower-priority widgets wait for this
+            // widget's marker; leaving it unset stalled them forever.
+            if (root.placementPriority > 0) {
+                var done = Config._placementScanDone;
+                done[root.configEntryName] = true;
+                Config._placementScanDone = Object.assign({}, done);
+            }
+            return;
+        }
         leastBusyRegionProc.wallpaperPath = root.wallpaperPath;
         if (leastBusyRegionProc.running) {
             root.pendingPlacementRefresh = true;
