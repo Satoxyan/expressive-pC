@@ -21,10 +21,13 @@ AbstractBackgroundWidget {
     readonly property bool forceCenter: (GlobalStates.screenLocked && Config.options.lock.centerClock)
     readonly property bool shouldShow: (!Config.options.background.widgets.clock.showOnlyWhenLocked || GlobalStates.screenLocked)
     readonly property string customClockColorKey: Config.options.background.widgets.clock.color ?? ""
-    function paletteColor(key) {
+    // darkBackground: the forced mode when the user picked light/dark, otherwise
+    // the wallpaper region. "adaptive" must not override a forced mode.
+    function paletteColor(key, darkBackground) {
+        if (darkBackground === undefined) darkBackground = root.dominantColorIsDark;
         if (key === "") return root.colText;
         if (key === "adaptive")
-            return ColorUtils.colorWithLightness(Appearance.colors.colPrimary, (root.dominantColorIsDark ? 0.8 : 0.12));
+            return ColorUtils.colorWithLightness(Appearance.colors.colPrimary, (darkBackground ? 0.8 : 0.12));
         const propName = "col" + key.charAt(0).toUpperCase() + key.slice(1);
         return Appearance.colors[propName] ?? root.colText;
     }
@@ -51,10 +54,10 @@ AbstractBackgroundWidget {
 
     readonly property color effectiveColText: {
         if (effectiveColorMode === "auto")
-            return paletteColor(root.dominantColorIsDark ? Config.options.background.widgets.clock.digital.colorLight : Config.options.background.widgets.clock.digital.colorDark);
+            return paletteColor(root.dominantColorIsDark ? Config.options.background.widgets.clock.digital.colorLight : Config.options.background.widgets.clock.digital.colorDark, root.dominantColorIsDark);
         if (effectiveColorMode === "light")
-            return paletteColor(Config.options.background.widgets.clock.digital.colorLight);
-        return paletteColor(Config.options.background.widgets.clock.digital.colorDark);
+            return paletteColor(Config.options.background.widgets.clock.digital.colorLight, true);
+        return paletteColor(Config.options.background.widgets.clock.digital.colorDark, false);
     }
 
     function restoreXYBinding() {
