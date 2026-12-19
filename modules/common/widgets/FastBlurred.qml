@@ -37,11 +37,8 @@ Item {
             id: shaderSource
             sourceItem: root.blurSource
             sourceRect: {
-                var _fx = root.trackX
-                var _fy = root.trackY
                 if (!root.blurSource) return Qt.rect(0, 0, 0, 0)
-                var pt = root.mapToItem(root.blurSource, -root.oversample, -root.oversample)
-                return Qt.rect(pt.x, pt.y, blur.width, blur.height)
+                return Qt.rect(root.trackX - root.oversample, root.trackY - root.oversample, blur.width, blur.height)
             }
             hideSource: false
             live: true
@@ -51,7 +48,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.cardRadius
-        color: root.tint
-        opacity: root.tintEnabled ? root.tintOpacity : 0
+        // A blur of a flat backdrop is identical to being transparent; keep a
+        // neutral frost so the widget stays visible when tint is disabled.
+        color: root.tintEnabled ? root.tint : "white"
+        opacity: root.tintEnabled ? root.tintOpacity : 0.12
     }
 }
