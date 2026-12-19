@@ -294,6 +294,19 @@ Item {
             }
         }
 
+        // Every tile has its first frame, so the card opens at its real size
+        // instead of a tiny placeholder while capture is still starting.
+        readonly property bool previewsReady: {
+            if (windowRepeater.count === 0)
+                return false
+            for (let i = 0; i < windowRepeater.count; i++) {
+                const button = windowRepeater.itemAt(i)
+                if (!button || !button.previewReady)
+                    return false
+            }
+            return true
+        }
+
         onShouldShowChanged: {
             updateTimer.restart()
         }
@@ -301,7 +314,14 @@ Item {
         onShowChanged: {
             if (show) {
                 closeAnim.stop()
-                openAnim.restart()
+                // The popup window has to be shown for the captures to start,
+                // so open the card only once the tiles have their first frame.
+                if (previewPopup.previewsReady)
+                    openAnim.restart()
+                else {
+                    openAnim.stop()
+                    body.opacity = 0
+                }
             } else if (root.buttonHovered) {
                 // Pointer moved to another dock icon (one with no preview, which
                 // shows its tooltip instead): drop the card at once rather than
@@ -312,6 +332,19 @@ Item {
             } else {
                 openAnim.stop()
                 closeAnim.restart()
+            }
+        }
+
+        onPreviewsReadyChanged: {
+            if (!previewPopup.show)
+                return
+            if (!previewPopup.previewsReady) {
+                // Switching to another app replaces the tiles; keep the card
+                // hidden until the new tiles have their first frame.
+                openAnim.stop()
+                body.opacity = 0
+            } else if (body.opacity === 0) {
+                openAnim.restart()
             }
         }
 
@@ -414,7 +447,7 @@ Item {
             rect.y: DockStyle.vertical ? 0 : DockStyle.popupBottomEdge + Appearance.sizes.elevationMargin
         }
 
-        visible: body.opacity > 0
+        visible: previewPopup.show || body.opacity > 0
         // Only the card (plus the gap down to the dock) takes input. The popup
         // surface is larger than the card and overlaps the dock's edge, so
         // without this it would steal hover from neighbouring dock icons.
@@ -561,6 +594,7 @@ Item {
                             id: previewRowLayout
 
                             Repeater {
+                                id: windowRepeater
                                 model: ScriptModel {
                                     values: WM.compositor === "hyprland" ? (previewPopup.appTopLevel?.toplevels ?? []) : []
                                 }
@@ -569,6 +603,7 @@ Item {
                                     id: windowButton
                                     Layout.fillHeight: true
                                     required property var modelData
+                                    readonly property bool previewReady: screencopyView.hasContent
                                     padding: 0
 
                                     middleClickAction: () => { windowButton.modelData?.close() }

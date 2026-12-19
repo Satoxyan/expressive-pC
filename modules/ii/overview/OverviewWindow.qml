@@ -161,57 +161,9 @@ Item { // Window
     SmoothScreencopyView {
         id: windowPreview
 
-        // Attaching the stream twice in a row is what brings the preview back:
-        // a frame Hyprland rejects while the window animates ends the recording
-        // and clears the picture, and the view only rebuilds it when the source
-        // is handed over again. So the source is detached for one tick and
-        // reattached, until a frame survives or the tries run out.
-        property bool detached: false
-        property int rearmTries: 0
         anchors.fill: parent
-        captureSource: GlobalStates.overviewOpen && !windowPreview.detached
-            ? root.toplevel : null
+        captureSource: GlobalStates.overviewOpen ? root.toplevel : null
         live: true
-
-        onHasContentChanged: {
-            if (windowPreview.hasContent) {
-                windowPreview.rearmTries = 0
-                rearmTick.stop()
-                return
-            }
-            if (!GlobalStates.overviewOpen || root.toplevel === null) return
-            windowPreview.rearmTries = 0
-            rearmTick.restart()
-        }
-
-        Timer {
-            id: rearmTick
-            interval: 16
-            repeat: true
-            onTriggered: {
-                if (windowPreview.hasContent || !GlobalStates.overviewOpen
-                        || root.toplevel === null) {
-                    windowPreview.rearmTries = 0
-                    windowPreview.detached = false
-                    rearmTick.stop()
-                    return
-                }
-                // Stop after about a second and a half. An animation is over
-                // long before that, and past it the source is not going to
-                // answer — while every reattach costs a round trip to the
-                // compositor.
-                if (windowPreview.rearmTries++ >= 90) {
-                    windowPreview.detached = false
-                    rearmTick.stop()
-                    return
-                }
-                // One detach-and-reattach per tick: the view only builds a fresh
-                // capture context when the source it is given changes, and the
-                // picture can stay empty without ever signalling again.
-                windowPreview.detached = true
-                windowPreview.detached = false
-            }
-        }
 
         // The frame the view last had, painted over the tile while the stream is
         // down. Reattaching takes as long as the compositor's own window

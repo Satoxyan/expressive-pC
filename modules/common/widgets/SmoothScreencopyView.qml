@@ -19,12 +19,61 @@ import Quickshell.Wayland
  */
 Item {
     id: root
-    property alias captureSource: view.captureSource
+    property var captureSource: null
     property alias live: view.live
     property alias paintCursor: view.paintCursor
     readonly property alias hasContent: view.hasContent
     readonly property alias sourceSize: view.sourceSize
     property size constraintSize: Qt.size(0, 0)
+
+    // ScreencopyView drops its context when Hyprland rejects a frame, for
+    // example while the target window is still opening, and does not rebuild it
+    // while the source is unchanged. Hand the source over again until a frame
+    // arrives or the tries run out.
+    property bool _detached: false
+    property int _retryTries: 0
+    property bool _gaveUp: false
+    onCaptureSourceChanged: {
+        root._retryTries = 0
+        root._gaveUp = false
+        root._detached = false
+    }
+    onHasContentChanged: {
+        if (root.hasContent) {
+            root._retryTries = 0
+            root._gaveUp = false
+            root._detached = false
+        }
+    }
+    Connections {
+        target: root.Window.window
+        function onVisibleChanged() {
+            if (root.Window.window?.visible && !root.hasContent) {
+                root._retryTries = 0
+                root._gaveUp = false
+            }
+        }
+    }
+    Timer {
+        // Wait long enough for an ordinary capture first, and stop after about
+        // a second and a half of retries. An animation is over long before
+        // that, and every reattach costs a round trip to the compositor.
+        interval: 100
+        repeat: true
+        running: (root.Window.window?.visible ?? false)
+            && root.captureSource !== null && !root.hasContent && !root._gaveUp
+        onTriggered: {
+            if (root._retryTries++ >= 15) {
+                root._gaveUp = true
+                root._detached = false
+                return
+            }
+            // One detach-and-reattach per tick: the view only creates a fresh
+            // capture context when its source changes.
+            root._detached = true
+            root._detached = false
+        }
+    }
 
     readonly property real fitScale: {
         const sw = view.sourceSize.width, sh = view.sourceSize.height;
@@ -46,6 +95,7 @@ Item {
 
     ScreencopyView {
         id: view
+        captureSource: root._detached ? null : root.captureSource
         // Laid out at capture size, so the copy below samples real texels.
         width: sourceSize.width > 0 ? sourceSize.width : root.width
         height: sourceSize.height > 0 ? sourceSize.height : root.height
